@@ -166,33 +166,30 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
               ),
               const SizedBox(height: AppSpacing.sm + 4),
 
-              // Filter chips
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    ChoiceChip(
-                      label: Text('All (${store.totalCount})'),
-                      selected: _filter == _BookmarkFilter.all,
-                      onSelected: (_) =>
-                          setState(() => _filter = _BookmarkFilter.all),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    ChoiceChip(
-                      label: Text('Rights (${savedRights.length})'),
-                      selected: _filter == _BookmarkFilter.rights,
-                      onSelected: (_) =>
-                          setState(() => _filter = _BookmarkFilter.rights),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    ChoiceChip(
-                      label: Text('Guides (${savedGuides.length})'),
-                      selected: _filter == _BookmarkFilter.guides,
-                      onSelected: (_) =>
-                          setState(() => _filter = _BookmarkFilter.guides),
-                    ),
-                  ],
-                ),
+              // Filter chips (wrap cleanly so every filter stays visible)
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  ChoiceChip(
+                    label: Text('All (${store.totalCount})'),
+                    selected: _filter == _BookmarkFilter.all,
+                    onSelected: (_) =>
+                        setState(() => _filter = _BookmarkFilter.all),
+                  ),
+                  ChoiceChip(
+                    label: Text('Rights (${savedRights.length})'),
+                    selected: _filter == _BookmarkFilter.rights,
+                    onSelected: (_) =>
+                        setState(() => _filter = _BookmarkFilter.rights),
+                  ),
+                  ChoiceChip(
+                    label: Text('Guides (${savedGuides.length})'),
+                    selected: _filter == _BookmarkFilter.guides,
+                    onSelected: (_) =>
+                        setState(() => _filter = _BookmarkFilter.guides),
+                  ),
+                ],
               ),
               const SizedBox(height: AppSpacing.md),
 

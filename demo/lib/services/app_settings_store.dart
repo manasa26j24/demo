@@ -44,7 +44,7 @@ class AppSettingsStore extends ChangeNotifier {
   /// Updates the optional local-only display name; returns true if persisted.
   Future<bool> setDisplayName(String value) async {
     final trimmed = value.trim();
-    final safeValue = trimmed.trim().isEmpty
+    final safeValue = trimmed.isEmpty
         ? _defaultDisplayName
         : (trimmed.length > maxNameLength
             ? trimmed.substring(0, maxNameLength)
