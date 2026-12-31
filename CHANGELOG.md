@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [23c36eb] - 2026-12-31 14:31:30 IST
+
+- **Progression**: `29b3cde` --> `c722ecc` --> `23c36eb`
+- **Old Commit Hash**: `c722ecc`
+- **New Commit Hash**: `23c36eb`
+- **Timestamp (IST)**: `2026-12-31 14:31:30 IST`
+- **Commit Message**: `feat(resources): add verified Indian consumer complaint portals and legal info disclaimer`
+
+### Progression Summary
+Added `demo/lib/models/official_resources.dart` with verified official Indian consumer complaint portals and helpline contacts: National Consumer Helpline (`https://consumerhelpline.gov.in`, `1915`, `1800-11-4000`, WhatsApp/SMS `+91 8800001915`), e-Jagriti (`https://e-jagriti.gov.in`), Department of Consumer Affairs & CCPA (`https://consumeraffairs.gov.in`), National Cyber Crime Reporting Portal (`https://cybercrime.gov.in`, `1930`), and RBI CMS (`https://cms.rbi.org.in`, `14448`, `crpc@rbi.org.in`).
+Added `demo/lib/screens/official_resources_screen.dart` featuring a prominent **Legal Information vs. Legal Advice** distinction card, verified badges, copy-to-clipboard actions for every URL and contact detail, timings, and a `.gov.in` / `.org.in` verification tip.
+Updated `demo/lib/screens/guides_screen.dart` to link an **Official Indian Complaint Resources** card directly to `OfficialResourcesScreen`.
+Updated `demo/test/widget_test.dart` to verify official URLs, helpline numbers, and the legal information vs. legal advice distinction; `flutter analyze` reported 0 issues and `flutter test` passed (14/14).
+
+### Keylogger Report
+The active log `setup/keylogger/Windows/logs/2026-12-31__14-07-49.log` grew from 713 bytes to 947 bytes during this step.
+No secret keywords were detected in the log scan, and raw `.log` files remain uncommitted.
+Earlier logs remain untouched and uncommitted.
+
+---
+
 ## [29b3cde] - 2026-12-31 14:28:00 IST
 
 - **Progression**: `5eecfbf` --> `7c45a83` --> `29b3cde`
