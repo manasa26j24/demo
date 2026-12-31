@@ -6,6 +6,7 @@ import 'screens/home_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/quiz_screen.dart';
 import 'screens/rights_screen.dart';
+import 'screens/search_screen.dart';
 import 'theme/app_theme.dart';
 
 class AppShell extends StatefulWidget {
@@ -76,6 +77,17 @@ class _AppShellState extends State<AppShell> {
             Text(_titles[_selectedIndex]),
           ],
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Search',
+            icon: const Icon(Icons.search_rounded),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const SearchScreen()),
+              );
+            },
+          ),
+        ],
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
           child: Divider(),

@@ -6,6 +6,7 @@ import '../models/right_category.dart';
 import '../theme/app_theme.dart';
 import 'guide_detail_screen.dart';
 import 'right_detail_screen.dart';
+import 'search_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
@@ -107,6 +108,43 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
+
+          // Quick search bar card
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const SearchScreen()),
+                );
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm + 4,
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.search_rounded,
+                      color: AppColors.emerald,
+                      size: 20,
+                    ),
+                    const SizedBox(width: AppSpacing.sm + 4),
+                    Expanded(
+                      child: Text(
+                        'Search rights, legal topics, or guides...',
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
 
           // Quick-access features
           Text('Quick Access', style: textTheme.titleMedium),

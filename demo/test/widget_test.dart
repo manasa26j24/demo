@@ -394,6 +394,39 @@ void main() {
     expect(find.text('14448'), findsOneWidget);
   });
 
+  testWidgets('Search finds consumer rights, legal topics, guides, and shows empty state',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const MyApp());
+
+    await tester.tap(find.byTooltip('Search'));
+    await tester.pumpAndSettle();
+
+    final searchField = find.byType(TextField);
+    expect(searchField, findsOneWidget);
+
+    await tester.enterText(searchField, 'warranty');
+    await tester.pumpAndSettle();
+    expect(find.text('Product Warranties & Claims'), findsOneWidget);
+
+    await tester.enterText(searchField, '1915');
+    await tester.pumpAndSettle();
+    expect(find.text('Official Indian Complaint Resources'), findsOneWidget);
+
+    await tester.enterText(searchField, 'zzzznomatch');
+    await tester.pumpAndSettle();
+    expect(find.text('No results found'), findsOneWidget);
+    expect(find.textContaining('zzzznomatch'), findsWidgets);
+
+    await tester.tap(find.text('Clear Search'));
+    await tester.pumpAndSettle();
+    expect(find.text('No results found'), findsNothing);
+    expect(find.textContaining('Showing '), findsOneWidget);
+  });
+
   testWidgets('Bottom navigation switches across all 6 tabs cleanly',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
