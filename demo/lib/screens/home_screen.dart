@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/right_category.dart';
 import '../theme/app_theme.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -174,6 +175,25 @@ class HomeScreen extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: AppSpacing.lg),
+
+          // Categories
+          _SectionHeader(
+            title: 'Categories',
+            actionLabel: 'See all',
+            onAction: () => onNavigate(1),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          for (var i = 0; i < consumerCategories.length; i++) ...[
+            _RightCard(
+              icon: consumerCategories[i].icon,
+              title: consumerCategories[i].title,
+              summary: consumerCategories[i].description,
+              onTap: () => onNavigate(1),
+            ),
+            if (i < consumerCategories.length - 1)
+              const SizedBox(height: AppSpacing.sm + 4),
+          ],
           const SizedBox(height: AppSpacing.lg),
 
           // Popular consumer rights

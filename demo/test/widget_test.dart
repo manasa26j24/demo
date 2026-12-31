@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:demo/main.dart';
+import 'package:demo/screens/home_screen.dart';
+import 'package:demo/screens/rights_screen.dart';
 import 'package:demo/theme/app_theme.dart';
 
 void main() {
@@ -23,18 +25,52 @@ void main() {
 
     await tester.pumpWidget(const MyApp());
 
-    expect(find.text('Hello! Know Your Consumer Rights'), findsOneWidget);
-    expect(find.text('Quick Access'), findsOneWidget);
-    expect(find.text('Popular Consumer Rights'), findsOneWidget);
-    expect(find.text('Right to Safety'), findsOneWidget);
-    expect(find.text('Right to Redressal'), findsOneWidget);
-    expect(find.text('Useful Guides'), findsOneWidget);
-    expect(find.text('Returning Defective Products'), findsOneWidget);
-    expect(find.text('Consumer Tip'), findsOneWidget);
+    final home = find.byType(HomeScreen);
+    expect(find.descendant(of: home, matching: find.text('Hello! Know Your Consumer Rights')), findsOneWidget);
+    expect(find.descendant(of: home, matching: find.text('Quick Access')), findsOneWidget);
+    expect(find.descendant(of: home, matching: find.text('Categories')), findsOneWidget);
+    expect(find.descendant(of: home, matching: find.text('Product Purchase')), findsOneWidget);
+    expect(find.descendant(of: home, matching: find.text('Online Shopping')), findsOneWidget);
+    expect(find.descendant(of: home, matching: find.text('Services')), findsOneWidget);
+    expect(find.descendant(of: home, matching: find.text('Popular Consumer Rights')), findsOneWidget);
+    expect(find.descendant(of: home, matching: find.text('Right to Safety')), findsOneWidget);
+    expect(find.descendant(of: home, matching: find.text('Right to Redressal')), findsOneWidget);
+    expect(find.descendant(of: home, matching: find.text('Useful Guides')), findsOneWidget);
+    expect(find.descendant(of: home, matching: find.text('Returning Defective Products')), findsOneWidget);
+    expect(find.descendant(of: home, matching: find.text('Consumer Tip')), findsOneWidget);
 
     await tester.tap(find.text('Explore Rights'));
     await tester.pumpAndSettle();
     expect(find.text('Know Your Rights'), findsOneWidget);
+  });
+
+  testWidgets('Rights screen displays categories with icons and detail sheet',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const MyApp());
+
+    final navBar = find.byType(BottomNavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Rights')));
+    await tester.pumpAndSettle();
+
+    final rights = find.byType(RightsScreen);
+    expect(find.descendant(of: rights, matching: find.text('Product Purchase')), findsOneWidget);
+    expect(find.descendant(of: rights, matching: find.text('Online Shopping')), findsOneWidget);
+    expect(find.descendant(of: rights, matching: find.text('Services')), findsOneWidget);
+    expect(find.descendant(of: rights, matching: find.byIcon(Icons.shopping_bag_outlined)), findsOneWidget);
+    expect(find.descendant(of: rights, matching: find.byIcon(Icons.local_shipping_outlined)), findsOneWidget);
+    expect(find.descendant(of: rights, matching: find.byIcon(Icons.handyman_outlined)), findsOneWidget);
+
+    await tester.tap(find.descendant(of: rights, matching: find.text('Online Shopping')));
+    await tester.pumpAndSettle();
+    expect(find.text('Key Protections'), findsOneWidget);
+
+    await tester.tap(find.text('Got it'));
+    await tester.pumpAndSettle();
+    expect(find.text('Key Protections'), findsNothing);
   });
 
   testWidgets('Bottom navigation switches across all 6 tabs cleanly',
