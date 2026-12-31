@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [78c5b94] - 2026-12-31 15:29:00 IST
+
+- **Progression**: `67d50d9` --> `c588841` --> `78c5b94`
+- **Old Commit Hash**: `c588841`
+- **New Commit Hash**: `78c5b94`
+- **Timestamp (IST)**: `2026-12-31 15:29:00 IST`
+- **Commit Message**: `test(core): add integration tests for nav, search, bookmarks, quizzes, and storage; wrap bookmark filters`
+
+### Progression Summary
+Added `demo/test/features_integration_test.dart` with 8 focused unit and widget integration tests covering `LocalStorageService` error/corrupt-type handling, store sanitization/persistence (`BookmarkStore`, `QuizScoreStore`, `ProgressStore`, `AppSettingsStore`), search ranking/multi-token/filter queries, Quick Access and Home search navigation, Bookmarks empty-category filtering and per-item removal, and Quiz `0/5` → `5/5` full retry plus `Best`/`Last` score chips.
+Fixed a UX layout issue caught by the new tests in `demo/lib/screens/bookmarks_screen.dart` by switching the `All` / `Rights` / `Guides` filter chips from a horizontal `SingleChildScrollView` row to `Wrap` so `Guides (0)` stays visible and tappable on phone screens without scrolling.
+Cleaned up a redundant `.trim()` call in `demo/lib/services/app_settings_store.dart`.
+Verified `flutter analyze` (0 issues) and `flutter test` (**30/30 passed**).
+
+### Keylogger Report
+The active log `setup/keylogger/Windows/logs/2026-12-31__15-00-00.log` grew from 1,388 bytes to 1,665 bytes during this step.
+No secret keywords were detected in the log scan, and raw `.log` files remain uncommitted.
+Earlier logs remain untouched and uncommitted.
+
+---
+
 ## [67d50d9] - 2026-12-31 15:24:30 IST
 
 - **Progression**: `62494fd` --> `a3f852a` --> `67d50d9`
