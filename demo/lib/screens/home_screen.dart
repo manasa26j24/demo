@@ -10,6 +10,50 @@ class HomeScreen extends StatelessWidget {
 
   final ValueChanged<int> onNavigate;
 
+  static const _popularRights = [
+    (
+      icon: Icons.health_and_safety_outlined,
+      title: 'Right to Safety',
+      summary: 'Stay protected from hazardous goods and unsafe services.',
+    ),
+    (
+      icon: Icons.info_outline_rounded,
+      title: 'Right to Information',
+      summary: 'Know exact prices, ingredients, quality, and expiry details.',
+    ),
+    (
+      icon: Icons.check_circle_outline_rounded,
+      title: 'Right to Choose',
+      summary: 'Compare fair options freely at competitive prices.',
+    ),
+    (
+      icon: Icons.gavel_outlined,
+      title: 'Right to Redressal',
+      summary: 'Claim refunds, replacements, or fair dispute resolution.',
+    ),
+  ];
+
+  static const _usefulGuides = [
+    (
+      icon: Icons.assignment_return_outlined,
+      title: 'Returning Defective Products',
+      readTime: '3 min read',
+      summary: 'Simple steps to request a replacement or full refund.',
+    ),
+    (
+      icon: Icons.receipt_long_outlined,
+      title: 'Spotting Hidden Fees & Charges',
+      readTime: '4 min read',
+      summary: 'What to check on bills, invoices, and online checkouts.',
+    ),
+    (
+      icon: Icons.description_outlined,
+      title: 'Filing a Consumer Complaint',
+      readTime: '5 min read',
+      summary: 'Gather proof, send notice, and track your complaint easily.',
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -19,6 +63,7 @@ class HomeScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Welcoming hero card
           Container(
             padding: const EdgeInsets.all(AppSpacing.lg),
             decoration: BoxDecoration(
@@ -28,56 +73,91 @@ class HomeScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: AppColors.white.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(AppRadii.md),
-                  ),
-                  child: const Icon(
-                    Icons.eco_outlined,
-                    color: AppColors.white,
-                    size: 22,
-                  ),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(AppSpacing.sm),
+                      decoration: BoxDecoration(
+                        color: AppColors.white.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(AppRadii.md),
+                      ),
+                      child: const Icon(
+                        Icons.verified_user_outlined,
+                        color: AppColors.white,
+                        size: 22,
+                      ),
+                    ),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm + 4,
+                        vertical: AppSpacing.xs + 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.white.withValues(alpha: 0.18),
+                        borderRadius: AppRadii.pill,
+                      ),
+                      child: const Text(
+                        'Consumer Guide',
+                        style: TextStyle(
+                          color: AppColors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  'Welcome to Demo',
+                  'Hello! Know Your Consumer Rights',
                   style: textTheme.headlineMedium?.copyWith(
                     color: AppColors.white,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xs),
+                const SizedBox(height: AppSpacing.xs + 2),
                 Text(
-                  'Explore your rights, step-by-step guides, quizzes, and saved bookmarks in one place.',
+                  'Clear, practical guidance to help you shop safely, recognize unfair practices, and stand up for fair treatment.',
                   style: textTheme.bodyMedium?.copyWith(
                     color: AppColors.white.withValues(alpha: 0.92),
                   ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                FilledButton.icon(
+                  onPressed: () => onNavigate(1),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.white,
+                    foregroundColor: AppColors.emeraldDark,
+                  ),
+                  icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                  label: const Text('Explore Rights'),
                 ),
               ],
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
+
+          // Quick-access features
           Text('Quick Access', style: textTheme.titleMedium),
           const SizedBox(height: AppSpacing.sm + 4),
           GridView.count(
             crossAxisCount: 2,
             mainAxisSpacing: AppSpacing.sm + 4,
             crossAxisSpacing: AppSpacing.sm + 4,
-            childAspectRatio: 1.45,
+            childAspectRatio: 1.5,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             children: [
               _QuickAccessCard(
                 icon: Icons.gavel_outlined,
                 title: 'Rights',
-                subtitle: 'Know key rights',
+                subtitle: 'Core protections',
                 onTap: () => onNavigate(1),
               ),
               _QuickAccessCard(
                 icon: Icons.menu_book_outlined,
                 title: 'Guides',
-                subtitle: 'Simple walkthroughs',
+                subtitle: 'Step-by-step help',
                 onTap: () => onNavigate(2),
               ),
               _QuickAccessCard(
@@ -94,39 +174,128 @@ class HomeScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
-          Card(
-            child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.xs,
-              ),
-              leading: Container(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                decoration: BoxDecoration(
-                  color: AppColors.emeraldSoft,
-                  borderRadius: BorderRadius.circular(AppRadii.md),
+          const SizedBox(height: AppSpacing.lg),
+
+          // Popular consumer rights
+          _SectionHeader(
+            title: 'Popular Consumer Rights',
+            actionLabel: 'See all',
+            onAction: () => onNavigate(1),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          for (var i = 0; i < _popularRights.length; i++) ...[
+            _RightCard(
+              icon: _popularRights[i].icon,
+              title: _popularRights[i].title,
+              summary: _popularRights[i].summary,
+              onTap: () => onNavigate(1),
+            ),
+            if (i < _popularRights.length - 1)
+              const SizedBox(height: AppSpacing.sm + 4),
+          ],
+          const SizedBox(height: AppSpacing.lg),
+
+          // Useful guides
+          _SectionHeader(
+            title: 'Useful Guides',
+            actionLabel: 'See all',
+            onAction: () => onNavigate(2),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          for (var i = 0; i < _usefulGuides.length; i++) ...[
+            _GuideCard(
+              icon: _usefulGuides[i].icon,
+              title: _usefulGuides[i].title,
+              readTime: _usefulGuides[i].readTime,
+              summary: _usefulGuides[i].summary,
+              onTap: () => onNavigate(2),
+            ),
+            if (i < _usefulGuides.length - 1)
+              const SizedBox(height: AppSpacing.sm + 4),
+          ],
+          const SizedBox(height: AppSpacing.lg),
+
+          // Friendly daily tip card
+          Container(
+            padding: AppSpacing.cardPadding,
+            decoration: BoxDecoration(
+              color: AppColors.emeraldSoft,
+              borderRadius: AppRadii.card,
+              border: Border.all(color: AppColors.emeraldLight),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.lightbulb_outline_rounded,
+                  color: AppColors.emeraldDark,
+                  size: 22,
                 ),
-                child: const Icon(
-                  Icons.person_outline,
-                  color: AppColors.emerald,
-                  size: 20,
+                const SizedBox(width: AppSpacing.sm + 4),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Consumer Tip',
+                        style: textTheme.labelLarge?.copyWith(
+                          color: AppColors.emeraldDark,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        'Always keep bills, invoices, and warranty cards safe—they make returns and complaints much faster.',
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              title: Text('Your Profile', style: textTheme.titleMedium),
-              subtitle: Text(
-                'Manage preferences and account info',
-                style: textTheme.bodySmall,
-              ),
-              trailing: const Icon(
-                Icons.chevron_right_rounded,
-                color: AppColors.textMuted,
-              ),
-              onTap: () => onNavigate(5),
+              ],
             ),
           ),
+          const SizedBox(height: AppSpacing.md),
         ],
       ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({
+    required this.title,
+    required this.actionLabel,
+    required this.onAction,
+  });
+
+  final String title;
+  final String actionLabel;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Row(
+      children: [
+        Expanded(
+          child: Text(title, style: textTheme.titleMedium),
+        ),
+        TextButton(
+          onPressed: onAction,
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.emeraldDark,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: AppSpacing.xs,
+            ),
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          child: Text(actionLabel),
+        ),
+      ],
     );
   }
 }
@@ -183,6 +352,117 @@ class _QuickAccessCard extends StatelessWidget {
                   ),
                 ],
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RightCard extends StatelessWidget {
+  const _RightCard({
+    required this.icon,
+    required this.title,
+    required this.summary,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String summary;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: AppSpacing.cardPadding,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.sm + 2),
+                decoration: BoxDecoration(
+                  color: AppColors.emeraldSoft,
+                  borderRadius: BorderRadius.circular(AppRadii.md),
+                ),
+                child: Icon(icon, color: AppColors.emerald, size: 22),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: textTheme.titleMedium),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(summary, style: textTheme.bodyMedium),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.textMuted,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GuideCard extends StatelessWidget {
+  const _GuideCard({
+    required this.icon,
+    required this.title,
+    required this.readTime,
+    required this.summary,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String readTime;
+  final String summary;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: AppSpacing.cardPadding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    decoration: BoxDecoration(
+                      color: AppColors.emeraldSoft,
+                      borderRadius: BorderRadius.circular(AppRadii.md),
+                    ),
+                    child: Icon(icon, color: AppColors.emerald, size: 20),
+                  ),
+                  const Spacer(),
+                  Chip(label: Text(readTime)),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm + 4),
+              Text(title, style: textTheme.titleMedium),
+              const SizedBox(height: AppSpacing.xs),
+              Text(summary, style: textTheme.bodyMedium),
             ],
           ),
         ),
