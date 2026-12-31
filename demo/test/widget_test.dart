@@ -73,6 +73,63 @@ void main() {
     expect(find.text('Key Protections'), findsNothing);
   });
 
+  testWidgets('Rights explanation screen shows meaning, importance, real-life example, and practical applications',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const MyApp());
+
+    final navBar = find.byType(BottomNavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Rights')));
+    await tester.pumpAndSettle();
+
+    final rights = find.byType(RightsScreen);
+    expect(find.descendant(of: rights, matching: find.text('Right to Safety')), findsOneWidget);
+    expect(find.descendant(of: rights, matching: find.text('Right to Information')), findsOneWidget);
+    expect(find.descendant(of: rights, matching: find.text('Right to Choose')), findsOneWidget);
+    expect(find.descendant(of: rights, matching: find.text('Right to Be Heard')), findsOneWidget);
+    expect(find.descendant(of: rights, matching: find.text('Right to Redressal')), findsOneWidget);
+    expect(find.descendant(of: rights, matching: find.text('Right to Consumer Education')), findsOneWidget);
+
+    await tester.ensureVisible(
+      find.descendant(of: rights, matching: find.text('Right to Safety')),
+    );
+    await tester.tap(find.descendant(of: rights, matching: find.text('Right to Safety')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Meaning'), findsOneWidget);
+    expect(find.text('Why It Matters'), findsOneWidget);
+    expect(find.text('Real-Life Example'), findsOneWidget);
+    expect(find.text('Practical Applications'), findsOneWidget);
+    expect(find.textContaining('electric kettle'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Know Your Rights'), findsOneWidget);
+  });
+
+  testWidgets('Home popular right card opens detailed explanation screen',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const MyApp());
+
+    final home = find.byType(HomeScreen);
+    await tester.ensureVisible(
+      find.descendant(of: home, matching: find.text('Right to Redressal')),
+    );
+    await tester.tap(find.descendant(of: home, matching: find.text('Right to Redressal')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Meaning'), findsOneWidget);
+    expect(find.text('Real-Life Example'), findsOneWidget);
+    expect(find.textContaining('shoes online'), findsOneWidget);
+  });
+
   testWidgets('Bottom navigation switches across all 6 tabs cleanly',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 2400);

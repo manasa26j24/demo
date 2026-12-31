@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/consumer_right.dart';
 import '../models/right_category.dart';
 import '../theme/app_theme.dart';
+import 'right_detail_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
@@ -11,27 +13,11 @@ class HomeScreen extends StatelessWidget {
 
   final ValueChanged<int> onNavigate;
 
-  static const _popularRights = [
-    (
-      icon: Icons.health_and_safety_outlined,
-      title: 'Right to Safety',
-      summary: 'Stay protected from hazardous goods and unsafe services.',
-    ),
-    (
-      icon: Icons.info_outline_rounded,
-      title: 'Right to Information',
-      summary: 'Know exact prices, ingredients, quality, and expiry details.',
-    ),
-    (
-      icon: Icons.check_circle_outline_rounded,
-      title: 'Right to Choose',
-      summary: 'Compare fair options freely at competitive prices.',
-    ),
-    (
-      icon: Icons.gavel_outlined,
-      title: 'Right to Redressal',
-      summary: 'Claim refunds, replacements, or fair dispute resolution.',
-    ),
+  static const _popularRightIds = [
+    'safety',
+    'information',
+    'choose',
+    'redressal',
   ];
 
   static const _usefulGuides = [
@@ -58,6 +44,9 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final popularRights = consumerRights
+        .where((r) => _popularRightIds.contains(r.id))
+        .toList();
 
     return SingleChildScrollView(
       padding: AppSpacing.screenPadding,
@@ -203,14 +192,20 @@ class HomeScreen extends StatelessWidget {
             onAction: () => onNavigate(1),
           ),
           const SizedBox(height: AppSpacing.sm),
-          for (var i = 0; i < _popularRights.length; i++) ...[
+          for (var i = 0; i < popularRights.length; i++) ...[
             _RightCard(
-              icon: _popularRights[i].icon,
-              title: _popularRights[i].title,
-              summary: _popularRights[i].summary,
-              onTap: () => onNavigate(1),
+              icon: popularRights[i].icon,
+              title: popularRights[i].title,
+              summary: popularRights[i].shortDescription,
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => RightDetailScreen(right: popularRights[i]),
+                  ),
+                );
+              },
             ),
-            if (i < _popularRights.length - 1)
+            if (i < popularRights.length - 1)
               const SizedBox(height: AppSpacing.sm + 4),
           ],
           const SizedBox(height: AppSpacing.lg),

@@ -1,33 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/consumer_right.dart';
 import '../models/right_category.dart';
 import '../theme/app_theme.dart';
+import 'right_detail_screen.dart';
 
 class RightsScreen extends StatelessWidget {
   const RightsScreen({super.key});
 
-  static const _coreRights = [
-    (
-      icon: Icons.health_and_safety_outlined,
-      title: 'Right to Safety',
-      description: 'Protection from hazardous goods and unsafe services.',
-    ),
-    (
-      icon: Icons.info_outline_rounded,
-      title: 'Right to Information',
-      description: 'Clear details on price, quality, quantity, and expiry.',
-    ),
-    (
-      icon: Icons.check_circle_outline_rounded,
-      title: 'Right to Choose',
-      description: 'Freedom to pick from fair options at competitive prices.',
-    ),
-    (
-      icon: Icons.gavel_outlined,
-      title: 'Right to Redressal',
-      description: 'Refunds, replacements, or remedies for unfair practices.',
-    ),
-  ];
+  void _openRightDetail(BuildContext context, ConsumerRight right) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => RightDetailScreen(right: right),
+      ),
+    );
+  }
 
   void _showCategoryDetails(BuildContext context, RightCategory category) {
     final textTheme = Theme.of(context).textTheme;
@@ -123,7 +110,7 @@ class RightsScreen extends StatelessWidget {
           Text('Know Your Rights', style: textTheme.headlineMedium),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Explore consumer rights by category or review core protections.',
+            'Tap any consumer right to read its meaning, real-life example, and practical uses.',
             style: textTheme.bodyMedium,
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -141,50 +128,15 @@ class RightsScreen extends StatelessWidget {
           ],
           const SizedBox(height: AppSpacing.lg),
 
-          // Core consumer rights
+          // Core consumer rights with detailed explanations
           Text('Core Consumer Rights', style: textTheme.titleMedium),
           const SizedBox(height: AppSpacing.sm + 4),
-          for (var i = 0; i < _coreRights.length; i++) ...[
-            Card(
-              child: Padding(
-                padding: AppSpacing.cardPadding,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(AppSpacing.sm + 2),
-                      decoration: BoxDecoration(
-                        color: AppColors.emeraldSoft,
-                        borderRadius: BorderRadius.circular(AppRadii.md),
-                      ),
-                      child: Icon(
-                        _coreRights[i].icon,
-                        color: AppColors.emerald,
-                        size: 22,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _coreRights[i].title,
-                            style: textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            _coreRights[i].description,
-                            style: textTheme.bodyMedium,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+          for (var i = 0; i < consumerRights.length; i++) ...[
+            _ConsumerRightCard(
+              right: consumerRights[i],
+              onTap: () => _openRightDetail(context, consumerRights[i]),
             ),
-            if (i < _coreRights.length - 1)
+            if (i < consumerRights.length - 1)
               const SizedBox(height: AppSpacing.sm + 4),
           ],
           const SizedBox(height: AppSpacing.md),
@@ -236,6 +188,71 @@ class _CategoryCard extends StatelessWidget {
                     Text(category.title, style: textTheme.titleMedium),
                     const SizedBox(height: AppSpacing.xs),
                     Text(category.description, style: textTheme.bodyMedium),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.textMuted,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ConsumerRightCard extends StatelessWidget {
+  const _ConsumerRightCard({
+    required this.right,
+    required this.onTap,
+  });
+
+  final ConsumerRight right;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: AppSpacing.cardPadding,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.sm + 2),
+                decoration: BoxDecoration(
+                  color: AppColors.emeraldSoft,
+                  borderRadius: BorderRadius.circular(AppRadii.md),
+                ),
+                child: Icon(
+                  right.icon,
+                  color: AppColors.emerald,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(right.title, style: textTheme.titleMedium),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(right.shortDescription, style: textTheme.bodyMedium),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      'Tap for meaning & real-life example',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: AppColors.emeraldDark,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ],
                 ),
               ),
