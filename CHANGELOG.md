@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [40e0005] - 2026-12-31 14:49:00 IST
+
+- **Progression**: `b363d9f` --> `b2f829e` --> `40e0005`
+- **Old Commit Hash**: `b2f829e`
+- **New Commit Hash**: `40e0005`
+- **Timestamp (IST)**: `2026-12-31 14:49:00 IST`
+- **Commit Message**: `feat(quiz): add score breakdown, incorrect answer explanations, retry missed, and saved scores`
+
+### Progression Summary
+Added `demo/lib/services/quiz_score_store.dart` (`QuizScoreStore`) to persist best and latest quiz scores locally via `SharedPreferences`, loaded at startup in `demo/lib/main.dart`.
+Enhanced `demo/lib/screens/quiz_play_screen.dart` with Correct / Incorrect / Score breakdown cards, `All` / `Incorrect` review filter chips, explicit `Your answer:` vs `Correct answer:` lines, highlighted explanation boxes, `Retry Incorrect (N)` mode, and `Retry Quiz`.
+Updated `demo/lib/screens/quiz_screen.dart` to reactively display persisted `Best` and `Last` score chips and switch the action button to `Retry` after completion.
+Updated `demo/test/widget_test.dart` to verify incorrect filtering, `Retry Incorrect (1)`, and persisted score reloads; `flutter analyze` reported 0 issues and `flutter test` passed (17/17).
+
+### Keylogger Report
+The active log `setup/keylogger/Windows/logs/2026-12-31__14-07-49.log` grew from 1,790 bytes to 1,861 bytes during this step.
+No secret keywords were detected in the log scan, and raw `.log` files remain uncommitted.
+Earlier logs remain untouched and uncommitted.
+
+---
+
 ## [b363d9f] - 2026-12-31 14:43:00 IST
 
 - **Progression**: `d0be20f` --> `0e6d776` --> `b363d9f`
