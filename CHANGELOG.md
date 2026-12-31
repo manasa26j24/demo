@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6c25107] - 2026-12-31 13:16:00 IST
+
+- **Progression**: `57e5eb6` --> `b1e8173` --> `6c25107`
+- **Old Commit Hash**: `b1e8173`
+- **New Commit Hash**: `6c25107`
+- **Timestamp (IST)**: `2026-12-31 13:16:00 IST`
+- **Commit Message**: `feat(examples): add real-life examples for defective products, billing errors, and consumer problems`
+
+### Progression Summary
+Added `demo/lib/models/real_life_example.dart` defining `ExampleCategory`, `RealLifeExample`, and 6 scenarios covering Defective Products (overheating charger, damaged appliance), Billing Errors (double charge, unexpected fees), and Consumer Problems (undelivered online order, fake prize OTP scam).
+Updated `demo/lib/screens/rights_screen.dart` with category filter chips, explanation boxes linking each situation to its relevant consumer rights, tappable right chips opening `RightDetailScreen`, and a scrollable `What to do` bottom sheet.
+Updated `demo/test/widget_test.dart` to verify example display, category filtering, and the `What to do` steps sheet; `flutter analyze` reported 0 issues and `flutter test` passed (7/7).
+
+### Keylogger Report
+The active log `setup/keylogger/Windows/logs/2026-12-31__13-04-34.log` grew slightly from 779 bytes to 793 bytes during this step.
+No secret keywords were detected in the log scan, and raw `.log` files remain uncommitted.
+Earlier logs remain untouched and uncommitted.
+
+---
+
 ## [57e5eb6] - 2026-12-31 13:12:30 IST
 
 - **Progression**: `37e2ae7` --> `2b7cd31` --> `57e5eb6`
