@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d2b3ec1] - 2026-12-31 12:52:00 IST
+
+- **Progression**: `6e21ed0` --> `33e2987` --> `d2b3ec1`
+- **Old Commit Hash**: `33e2987`
+- **New Commit Hash**: `d2b3ec1`
+- **Timestamp (IST)**: `2026-12-31 12:52:00 IST`
+- **Commit Message**: `feat(home): add welcoming consumer rights, guides, and quick-access cards`
+
+### Progression Summary
+Updated `demo/lib/screens/home_screen.dart` with a welcoming emerald hero banner and an `Explore Rights` button that navigates straight to the Rights tab.
+Added a 2x2 quick-access card grid for Rights, Guides, Quiz, and Bookmarks with simple Material icons.
+Added Popular Consumer Rights cards (Safety, Information, Choose, Redressal), Useful Guides cards with read-time chips, and a soft emerald Consumer Tip card, each using rounded borders and consistent spacing.
+Updated `demo/test/widget_test.dart` to verify all new Home sections and hero CTA navigation; `flutter analyze` reported 0 issues and `flutter test` passed (3/3).
+
+### Keylogger Report
+The active log `setup/keylogger/Windows/logs/2026-12-31__12-00-08.log` grew from 2,214 bytes to 2,343 bytes during this step.
+No secret keywords were detected in the log scan, and raw `.log` files remain uncommitted.
+The earlier log `2026-12-31__11-50-54.log` remains unchanged from the initial session.
+
+---
+
 ## [6e21ed0] - 2026-12-31 12:48:30 IST
 
 - **Progression**: `217c828` --> `ac41a02` --> `6e21ed0`
