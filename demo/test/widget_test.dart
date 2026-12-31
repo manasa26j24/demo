@@ -267,6 +267,39 @@ void main() {
     expect(find.text('1 of 5 checked'), findsOneWidget);
   });
 
+  testWidgets('Return policy screen explains returns, replacements, refunds, and disclaimer',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const MyApp());
+
+    final navBar = find.byType(BottomNavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Guides')));
+    await tester.pumpAndSettle();
+
+    final policyCard = find.text('Refunds, Replacements & Returns');
+    await tester.ensureVisible(policyCard);
+    await tester.tap(policyCard);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Important Note'), findsOneWidget);
+    expect(find.textContaining('applicable consumer protection laws'), findsOneWidget);
+    expect(find.textContaining('stated terms and conditions'), findsOneWidget);
+    expect(find.text('Returns'), findsWidgets);
+    expect(find.text('Replacements'), findsWidgets);
+    expect(find.text('Refunds'), findsWidgets);
+    expect(find.text('0 of 4 ready'), findsOneWidget);
+
+    final firstCheckbox = find.byType(CheckboxListTile).first;
+    await tester.ensureVisible(firstCheckbox);
+    await tester.tap(firstCheckbox);
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 of 4 ready'), findsOneWidget);
+  });
+
   testWidgets('Bottom navigation switches across all 6 tabs cleanly',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 2400);

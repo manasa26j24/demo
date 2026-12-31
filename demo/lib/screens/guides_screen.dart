@@ -4,6 +4,7 @@ import '../models/guide_content.dart';
 import '../theme/app_theme.dart';
 import 'guide_detail_screen.dart';
 import 'online_safety_screen.dart';
+import 'return_policy_screen.dart';
 
 class GuidesScreen extends StatelessWidget {
   const GuidesScreen({super.key});
@@ -156,6 +157,69 @@ class GuidesScreen extends StatelessWidget {
                           const SizedBox(height: AppSpacing.sm),
                           Text(
                             '4 safety topics • Before-you-pay checklist',
+                            style: textTheme.bodySmall?.copyWith(
+                              color: AppColors.emeraldDark,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: AppColors.textMuted,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: AppSpacing.sm + 4),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ReturnPolicyScreen(),
+                  ),
+                );
+              },
+              child: Padding(
+                padding: AppSpacing.cardPadding,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(AppSpacing.sm + 2),
+                      decoration: BoxDecoration(
+                        color: AppColors.emeraldSoft,
+                        borderRadius: BorderRadius.circular(AppRadii.md),
+                      ),
+                      child: const Icon(
+                        Icons.assignment_return_outlined,
+                        color: AppColors.emerald,
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Refunds, Replacements & Returns',
+                            style: textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            'Understand each policy with examples, rules, and seller terms.',
+                            style: textTheme.bodyMedium,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            '3 policies • Comparison & claim checklist',
                             style: textTheme.bodySmall?.copyWith(
                               color: AppColors.emeraldDark,
                               fontWeight: FontWeight.w600,
