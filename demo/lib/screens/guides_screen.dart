@@ -1,59 +1,46 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/guide_content.dart';
 import '../theme/app_theme.dart';
+import 'guide_detail_screen.dart';
 
 class GuidesScreen extends StatelessWidget {
   const GuidesScreen({super.key});
 
-  static const _guides = [
-    (
-      icon: Icons.description_outlined,
-      title: 'How to File a Formal Complaint',
-      duration: '4 min read',
-      summary: 'Step-by-step checklist for documenting and submitting claims.',
-    ),
-    (
-      icon: Icons.verified_user_outlined,
-      title: 'Online Privacy Quick Start',
-      duration: '3 min read',
-      summary: 'Simple steps to secure accounts and manage permissions.',
-    ),
-    (
-      icon: Icons.support_agent_outlined,
-      title: 'Getting Free Legal Assistance',
-      duration: '5 min read',
-      summary: 'Where to find local clinics, helplines, and support resources.',
-    ),
-  ];
+  void _openGuide(BuildContext context, GuideItem guide) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => GuideDetailScreen(guide: guide),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final featuredGuide = guideItems.first;
+    final otherGuides = guideItems.skip(1).toList();
 
-    return ListView.separated(
+    return SingleChildScrollView(
       padding: AppSpacing.screenPadding,
-      itemCount: _guides.length + 1,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm + 4),
-      itemBuilder: (context, index) {
-        if (index == 0) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Step-by-Step Guides', style: textTheme.headlineMedium),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                'Practical guides written in plain, easy-to-follow language.',
-                style: textTheme.bodyMedium,
-              ),
-              const SizedBox(height: AppSpacing.xs),
-            ],
-          );
-        }
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Step-by-Step Guides', style: textTheme.headlineMedium),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'Practical walkthroughs written in plain language—tap any guide to view steps and checklist.',
+            style: textTheme.bodyMedium,
+          ),
+          const SizedBox(height: AppSpacing.lg),
 
-        final guide = _guides[index - 1];
-        return Card(
-          child: Padding(
-            padding: AppSpacing.cardPadding,
+          // Featured Complaint Guide card
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            decoration: BoxDecoration(
+              color: AppColors.emerald,
+              borderRadius: AppRadii.card,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -62,28 +49,139 @@ class GuidesScreen extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(AppSpacing.sm),
                       decoration: BoxDecoration(
-                        color: AppColors.emeraldSoft,
+                        color: AppColors.white.withValues(alpha: 0.18),
                         borderRadius: BorderRadius.circular(AppRadii.md),
                       ),
                       child: Icon(
-                        guide.icon,
-                        color: AppColors.emerald,
-                        size: 20,
+                        featuredGuide.icon,
+                        color: AppColors.white,
+                        size: 22,
                       ),
                     ),
                     const Spacer(),
-                    Chip(label: Text(guide.duration)),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm + 4,
+                        vertical: AppSpacing.xs + 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.white.withValues(alpha: 0.18),
+                        borderRadius: AppRadii.pill,
+                      ),
+                      child: Text(
+                        '${featuredGuide.steps.length} steps',
+                        style: const TextStyle(
+                          color: AppColors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.sm + 4),
-                Text(guide.title, style: textTheme.titleMedium),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  featuredGuide.title,
+                  style: textTheme.titleLarge?.copyWith(
+                    color: AppColors.white,
+                  ),
+                ),
                 const SizedBox(height: AppSpacing.xs),
-                Text(guide.summary, style: textTheme.bodyMedium),
+                Text(
+                  featuredGuide.summary,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: AppColors.white.withValues(alpha: 0.92),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                FilledButton.icon(
+                  onPressed: () => _openGuide(context, featuredGuide),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.white,
+                    foregroundColor: AppColors.emeraldDark,
+                  ),
+                  icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                  label: const Text('Open Guide'),
+                ),
               ],
             ),
           ),
-        );
-      },
+          const SizedBox(height: AppSpacing.lg),
+
+          // Additional guides
+          Text('More Helpful Guides', style: textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.sm + 4),
+          for (var i = 0; i < otherGuides.length; i++) ...[
+            _GuideListCard(
+              guide: otherGuides[i],
+              onTap: () => _openGuide(context, otherGuides[i]),
+            ),
+            if (i < otherGuides.length - 1)
+              const SizedBox(height: AppSpacing.sm + 4),
+          ],
+          const SizedBox(height: AppSpacing.md),
+        ],
+      ),
+    );
+  }
+}
+
+class _GuideListCard extends StatelessWidget {
+  const _GuideListCard({
+    required this.guide,
+    required this.onTap,
+  });
+
+  final GuideItem guide;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: AppSpacing.cardPadding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    decoration: BoxDecoration(
+                      color: AppColors.emeraldSoft,
+                      borderRadius: BorderRadius.circular(AppRadii.md),
+                    ),
+                    child: Icon(
+                      guide.icon,
+                      color: AppColors.emerald,
+                      size: 20,
+                    ),
+                  ),
+                  const Spacer(),
+                  Chip(label: Text(guide.readTime)),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm + 4),
+              Text(guide.title, style: textTheme.titleMedium),
+              const SizedBox(height: AppSpacing.xs),
+              Text(guide.summary, style: textTheme.bodyMedium),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                '${guide.steps.length} steps • Tap to view checklist',
+                style: textTheme.bodySmall?.copyWith(
+                  color: AppColors.emeraldDark,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

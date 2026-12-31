@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/consumer_right.dart';
+import '../models/guide_content.dart';
 import '../models/right_category.dart';
 import '../theme/app_theme.dart';
+import 'guide_detail_screen.dart';
 import 'right_detail_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -18,27 +20,6 @@ class HomeScreen extends StatelessWidget {
     'information',
     'choose',
     'redressal',
-  ];
-
-  static const _usefulGuides = [
-    (
-      icon: Icons.assignment_return_outlined,
-      title: 'Returning Defective Products',
-      readTime: '3 min read',
-      summary: 'Simple steps to request a replacement or full refund.',
-    ),
-    (
-      icon: Icons.receipt_long_outlined,
-      title: 'Spotting Hidden Fees & Charges',
-      readTime: '4 min read',
-      summary: 'What to check on bills, invoices, and online checkouts.',
-    ),
-    (
-      icon: Icons.description_outlined,
-      title: 'Filing a Consumer Complaint',
-      readTime: '5 min read',
-      summary: 'Gather proof, send notice, and track your complaint easily.',
-    ),
   ];
 
   @override
@@ -217,15 +198,21 @@ class HomeScreen extends StatelessWidget {
             onAction: () => onNavigate(2),
           ),
           const SizedBox(height: AppSpacing.sm),
-          for (var i = 0; i < _usefulGuides.length; i++) ...[
+          for (var i = 0; i < guideItems.length; i++) ...[
             _GuideCard(
-              icon: _usefulGuides[i].icon,
-              title: _usefulGuides[i].title,
-              readTime: _usefulGuides[i].readTime,
-              summary: _usefulGuides[i].summary,
-              onTap: () => onNavigate(2),
+              icon: guideItems[i].icon,
+              title: guideItems[i].title,
+              readTime: guideItems[i].readTime,
+              summary: guideItems[i].summary,
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => GuideDetailScreen(guide: guideItems[i]),
+                  ),
+                );
+              },
             ),
-            if (i < _usefulGuides.length - 1)
+            if (i < guideItems.length - 1)
               const SizedBox(height: AppSpacing.sm + 4),
           ],
           const SizedBox(height: AppSpacing.lg),

@@ -207,6 +207,35 @@ void main() {
     expect(find.text('Quick Checklist'), findsNothing);
   });
 
+  testWidgets('Complaint guide shows step-by-step instructions and interactive checklist',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const MyApp());
+
+    final navBar = find.byType(BottomNavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Guides')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('How to Raise a Consumer Complaint'), findsOneWidget);
+    await tester.tap(find.text('Open Guide'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Step 1: Collect Bills & Receipts'), findsOneWidget);
+    expect(find.text('Step 2: Gather Clear Evidence'), findsOneWidget);
+    expect(find.text('Step 4: Contact the Seller in Writing'), findsOneWidget);
+    expect(find.text('0 of 5 ready'), findsOneWidget);
+
+    final firstCheckbox = find.byType(CheckboxListTile).first;
+    await tester.ensureVisible(firstCheckbox);
+    await tester.tap(firstCheckbox);
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 of 5 ready'), findsOneWidget);
+  });
+
   testWidgets('Bottom navigation switches across all 6 tabs cleanly',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
