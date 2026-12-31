@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0a9fecc] - 2026-12-31 15:05:00 IST
+
+- **Progression**: `d947b51` --> `62689fb` --> `0a9fecc`
+- **Old Commit Hash**: `62689fb`
+- **New Commit Hash**: `0a9fecc`
+- **Timestamp (IST)**: `2026-12-31 15:05:00 IST`
+- **Commit Message**: `feat(storage): add safe local storage wrapper with validation and error recovery`
+
+### Progression Summary
+Added `demo/lib/services/local_storage_service.dart` (`LocalStorageService`) wrapping `SharedPreferences` with safe read/write/remove calls, error tracking (`lastError` / `hasError`), and input sanitization so corrupted or unavailable storage never crashes the app.
+Refactored `BookmarkStore`, `QuizScoreStore`, `ProgressStore`, and `AppSettingsStore` to use `LocalStorageService` and validate restored values (filtering blank IDs, unknown guide IDs, negative scores, and oversized display names).
+Added `demo/lib/widgets/storage_error_banner.dart` (`StorageErrorBanner` with `Retry` and `Dismiss`) to `ProfileScreen` and `BookmarksScreen` (both populated and empty states).
+Added restore sanitization and failure/retry tests in `demo/test/widget_test.dart`; `flutter analyze` reported 0 issues and `flutter test` passed (20/20).
+
+### Keylogger Report
+The active log `setup/keylogger/Windows/logs/2026-12-31__15-00-00.log` grew from 52 bytes to 279 bytes during this step.
+No secret keywords were detected in the log scan, and raw `.log` files remain uncommitted.
+Earlier logs remain untouched and uncommitted.
+
+---
+
 ## [d947b51] - 2026-12-31 15:01:30 IST
 
 - **Progression**: `fa335fc` --> `8f794b9` --> `d947b51`
