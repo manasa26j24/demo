@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [62d21bb] - 2026-12-31 13:26:00 IST
+
+- **Progression**: `9a28584` --> `7867a88` --> `62d21bb`
+- **Old Commit Hash**: `7867a88`
+- **New Commit Hash**: `62d21bb`
+- **Timestamp (IST)**: `2026-12-31 13:26:00 IST`
+- **Commit Message**: `feat(guides): add step-by-step complaint guide with evidence checklist`
+
+### Progression Summary
+Added `demo/lib/models/guide_content.dart` containing step-by-step guides led by the 6-step **How to Raise a Consumer Complaint** guide (collect bills, gather evidence, check return/warranty terms, contact the seller in writing, escalate to grievance desk, file a formal complaint) plus companion guides for returning defective products and spotting hidden fees.
+Added `demo/lib/screens/guide_detail_screen.dart` displaying numbered step cards with soft-emerald tips and an interactive **Evidence & Readiness Checklist** (`CheckboxListTile`) tracking completion progress.
+Updated `demo/lib/screens/guides_screen.dart` to feature the complaint guide hero card and list companion guides, and linked `demo/lib/screens/home_screen.dart` Useful Guides directly to `GuideDetailScreen`.
+Updated `demo/test/widget_test.dart` to verify the step-by-step complaint guide and checklist toggling; `flutter analyze` reported 0 issues and `flutter test` passed (9/9).
+
+### Keylogger Report
+The active log `setup/keylogger/Windows/logs/2026-12-31__13-04-34.log` grew from 1,275 bytes to 1,559 bytes during this step.
+No secret keywords were detected in the log scan, and raw `.log` files remain uncommitted.
+Earlier logs remain untouched and uncommitted.
+
+---
+
 ## [9a28584] - 2026-12-31 13:23:00 IST
 
 - **Progression**: `6c25107` --> `2bbd2c3` --> `9a28584`
