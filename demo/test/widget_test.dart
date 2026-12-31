@@ -174,6 +174,39 @@ void main() {
     expect(find.text('What You Should Do'), findsNothing);
   });
 
+  testWidgets('Consumer responsibilities show bills, labels, return policy, and checklist sheet',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const MyApp());
+
+    final navBar = find.byType(BottomNavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Rights')));
+    await tester.pumpAndSettle();
+
+    final rights = find.byType(RightsScreen);
+    expect(find.descendant(of: rights, matching: find.text('Consumer Responsibilities')), findsOneWidget);
+    expect(find.descendant(of: rights, matching: find.text('Check Bills & Receipts')), findsOneWidget);
+    expect(find.descendant(of: rights, matching: find.text('Read Product Labels')), findsOneWidget);
+    expect(find.descendant(of: rights, matching: find.text('Return Policy Awareness')), findsOneWidget);
+
+    final returnCard =
+        find.descendant(of: rights, matching: find.text('Return Policy Awareness'));
+    await tester.ensureVisible(returnCard);
+    await tester.tap(returnCard);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Quick Checklist'), findsOneWidget);
+    expect(find.text('Simple Example'), findsOneWidget);
+    expect(find.textContaining('7-day exchange'), findsWidgets);
+
+    await tester.tap(find.text('Got it'));
+    await tester.pumpAndSettle();
+    expect(find.text('Quick Checklist'), findsNothing);
+  });
+
   testWidgets('Bottom navigation switches across all 6 tabs cleanly',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 2400);

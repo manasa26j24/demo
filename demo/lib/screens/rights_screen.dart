@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/consumer_responsibility.dart';
 import '../models/consumer_right.dart';
 import '../models/real_life_example.dart';
 import '../models/right_category.dart';
@@ -106,6 +107,115 @@ class _RightsScreenState extends State<RightsScreen> {
                   ),
                 ),
               ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _showResponsibilityDetails(
+    BuildContext context,
+    ConsumerResponsibility item,
+  ) {
+    final textTheme = Theme.of(context).textTheme;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.xl)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.85,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(AppSpacing.sm + 2),
+                        decoration: BoxDecoration(
+                          color: AppColors.emeraldSoft,
+                          borderRadius: BorderRadius.circular(AppRadii.md),
+                        ),
+                        child: Icon(
+                          item.icon,
+                          color: AppColors.emerald,
+                          size: 22,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Text(item.title, style: textTheme.titleLarge),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm + 4),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(item.summary, style: textTheme.bodyMedium),
+                          const SizedBox(height: AppSpacing.md),
+                          Text('Why It Matters', style: textTheme.labelLarge),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(item.whyItMatters, style: textTheme.bodyMedium),
+                          const SizedBox(height: AppSpacing.md),
+                          Text('Simple Example', style: textTheme.labelLarge),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(item.example, style: textTheme.bodyMedium),
+                          const SizedBox(height: AppSpacing.md),
+                          Text('Quick Checklist', style: textTheme.labelLarge),
+                          const SizedBox(height: AppSpacing.sm),
+                          for (final point in item.checklist) ...[
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Padding(
+                                  padding: EdgeInsets.only(top: 2),
+                                  child: Icon(
+                                    Icons.check_circle_outline_rounded,
+                                    color: AppColors.emerald,
+                                    size: 18,
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.sm),
+                                Expanded(
+                                  child: Text(
+                                    point,
+                                    style: textTheme.bodyMedium?.copyWith(
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: () => Navigator.of(sheetContext).pop(),
+                      child: const Text('Got it'),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -301,6 +411,27 @@ class _RightsScreenState extends State<RightsScreen> {
                   _showExampleSteps(context, filteredExamples[i]),
             ),
             if (i < filteredExamples.length - 1)
+              const SizedBox(height: AppSpacing.sm + 4),
+          ],
+          const SizedBox(height: AppSpacing.lg),
+
+          // Consumer responsibilities section
+          Text('Consumer Responsibilities', style: textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'Smart habits like checking bills, reading labels, and knowing return policies help protect you every day.',
+            style: textTheme.bodyMedium,
+          ),
+          const SizedBox(height: AppSpacing.sm + 4),
+          for (var i = 0; i < consumerResponsibilities.length; i++) ...[
+            _ResponsibilityCard(
+              item: consumerResponsibilities[i],
+              onTap: () => _showResponsibilityDetails(
+                context,
+                consumerResponsibilities[i],
+              ),
+            ),
+            if (i < consumerResponsibilities.length - 1)
               const SizedBox(height: AppSpacing.sm + 4),
           ],
           const SizedBox(height: AppSpacing.md),
@@ -540,6 +671,97 @@ class _RealLifeExampleCard extends StatelessWidget {
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ResponsibilityCard extends StatelessWidget {
+  const _ResponsibilityCard({
+    required this.item,
+    required this.onTap,
+  });
+
+  final ConsumerResponsibility item;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: AppSpacing.cardPadding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.sm + 2),
+                    decoration: BoxDecoration(
+                      color: AppColors.emeraldSoft,
+                      borderRadius: BorderRadius.circular(AppRadii.md),
+                    ),
+                    child: Icon(
+                      item.icon,
+                      color: AppColors.emerald,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(item.title, style: textTheme.titleMedium),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(item.summary, style: textTheme.bodyMedium),
+                      ],
+                    ),
+                  ),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.textMuted,
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm + 4),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(AppSpacing.sm + 4),
+                decoration: BoxDecoration(
+                  color: AppColors.emeraldSoft,
+                  borderRadius: BorderRadius.circular(AppRadii.md),
+                  border: Border.all(color: AppColors.emeraldLight),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Example',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: AppColors.emeraldDark,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      item.example,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
