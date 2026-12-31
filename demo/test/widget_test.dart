@@ -236,6 +236,37 @@ void main() {
     expect(find.text('1 of 5 ready'), findsOneWidget);
   });
 
+  testWidgets('Online shopping safety screen covers sellers, offers, digital payments, and checklist',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const MyApp());
+
+    final navBar = find.byType(BottomNavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Guides')));
+    await tester.pumpAndSettle();
+
+    final safetyCard = find.text('Safe Online Shopping & Digital Payments');
+    await tester.ensureVisible(safetyCard);
+    await tester.tap(safetyCard);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Safe Online Shopping'), findsOneWidget);
+    expect(find.text('Spotting Suspicious Sellers'), findsOneWidget);
+    expect(find.text('Recognizing Misleading Offers'), findsOneWidget);
+    expect(find.text('Digital Payment Protection'), findsOneWidget);
+    expect(find.text('0 of 5 checked'), findsOneWidget);
+
+    final firstCheckbox = find.byType(CheckboxListTile).first;
+    await tester.ensureVisible(firstCheckbox);
+    await tester.tap(firstCheckbox);
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 of 5 checked'), findsOneWidget);
+  });
+
   testWidgets('Bottom navigation switches across all 6 tabs cleanly',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
