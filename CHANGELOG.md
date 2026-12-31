@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [eb13347] - 2026-12-31 13:49:30 IST
+
+- **Progression**: `d3e422d` --> `6d9cfb3` --> `eb13347`
+- **Old Commit Hash**: `6d9cfb3`
+- **New Commit Hash**: `eb13347`
+- **Timestamp (IST)**: `2026-12-31 13:49:30 IST`
+- **Commit Message**: `feat(policies): add refunds, replacements, and returns guide with disclaimer`
+
+### Progression Summary
+Added `demo/lib/models/return_policy_content.dart` covering Returns, Replacements, and Refunds with clear summaries, when-it-applies descriptions, simple examples, key points, a 4-item claim checklist, and a clear disclaimer explaining that outcomes depend on applicable consumer protection laws, local regulations, product type, and seller terms.
+Added `demo/lib/screens/return_policy_screen.dart` featuring an emerald hero header, a prominent **Important Note** disclaimer box, an **At a Glance** comparison card, detailed rounded policy cards, and an interactive **Before You Request** checklist.
+Updated `demo/lib/screens/guides_screen.dart` to link a **Refunds, Replacements & Returns** card directly to `ReturnPolicyScreen`.
+Updated `demo/test/widget_test.dart` to verify all three policies, the disclaimer, and interactive checklist toggling; `flutter analyze` reported 0 issues and `flutter test` passed (11/11).
+
+### Keylogger Report
+The active log `setup/keylogger/Windows/logs/2026-12-31__13-04-34.log` grew from 1,559 bytes to 2,310 bytes during this step.
+No secret keywords were detected in the log scan, and raw `.log` files remain uncommitted.
+Earlier logs remain untouched and uncommitted.
+
+---
+
 ## [d3e422d] - 2026-12-31 13:32:00 IST
 
 - **Progression**: `62d21bb` --> `8f4d86c` --> `d3e422d`
