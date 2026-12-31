@@ -332,6 +332,38 @@ void main() {
     expect(find.text('1 of 4 ready'), findsOneWidget);
   });
 
+  testWidgets('Advertising guide explains false ads, misleading claims, hidden charges, and reporting',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const MyApp());
+
+    final navBar = find.byType(BottomNavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Guides')));
+    await tester.pumpAndSettle();
+
+    final adsCard = find.text('False Ads & Hidden Charges');
+    await tester.ensureVisible(adsCard);
+    await tester.tap(adsCard);
+    await tester.pumpAndSettle();
+
+    expect(find.text('False Advertising'), findsOneWidget);
+    expect(find.text('Misleading Claims'), findsOneWidget);
+    expect(find.text('Hidden Charges'), findsOneWidget);
+    expect(find.text('How to Report Suspected Violations'), findsOneWidget);
+    expect(find.text('Step 1: Capture the Ad or Price Quote'), findsOneWidget);
+    expect(find.text('0 of 4 ready'), findsOneWidget);
+
+    final firstCheckbox = find.byType(CheckboxListTile).first;
+    await tester.ensureVisible(firstCheckbox);
+    await tester.tap(firstCheckbox);
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 of 4 ready'), findsOneWidget);
+  });
+
   testWidgets('Bottom navigation switches across all 6 tabs cleanly',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
