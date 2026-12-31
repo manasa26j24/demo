@@ -364,6 +364,36 @@ void main() {
     expect(find.text('1 of 4 ready'), findsOneWidget);
   });
 
+  testWidgets('Official Indian resources screen shows verified contacts and legal distinction',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const MyApp());
+
+    final navBar = find.byType(BottomNavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Guides')));
+    await tester.pumpAndSettle();
+
+    final resourcesCard = find.text('Official Indian Complaint Resources');
+    await tester.ensureVisible(resourcesCard);
+    await tester.tap(resourcesCard);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Legal Information vs. Legal Advice'), findsOneWidget);
+    expect(find.text('Legal Information (What This App Provides)'), findsOneWidget);
+    expect(find.text('Legal Advice (Not Provided Here)'), findsOneWidget);
+    expect(find.text('National Consumer Helpline (NCH)'), findsOneWidget);
+    expect(find.text('https://consumerhelpline.gov.in'), findsOneWidget);
+    expect(find.text('1915'), findsOneWidget);
+    expect(find.text('https://e-jagriti.gov.in'), findsOneWidget);
+    expect(find.text('https://cybercrime.gov.in'), findsOneWidget);
+    expect(find.text('1930'), findsOneWidget);
+    expect(find.text('https://cms.rbi.org.in'), findsOneWidget);
+    expect(find.text('14448'), findsOneWidget);
+  });
+
   testWidgets('Bottom navigation switches across all 6 tabs cleanly',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 2400);

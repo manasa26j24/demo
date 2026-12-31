@@ -4,6 +4,7 @@ import '../models/guide_content.dart';
 import '../theme/app_theme.dart';
 import 'advertising_guide_screen.dart';
 import 'guide_detail_screen.dart';
+import 'official_resources_screen.dart';
 import 'online_safety_screen.dart';
 import 'return_policy_screen.dart';
 import 'warranty_guide_screen.dart';
@@ -348,6 +349,69 @@ class GuidesScreen extends StatelessWidget {
                           const SizedBox(height: AppSpacing.sm),
                           Text(
                             '3 topics • 5 reporting steps & checklist',
+                            style: textTheme.bodySmall?.copyWith(
+                              color: AppColors.emeraldDark,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: AppColors.textMuted,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: AppSpacing.sm + 4),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const OfficialResourcesScreen(),
+                  ),
+                );
+              },
+              child: Padding(
+                padding: AppSpacing.cardPadding,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(AppSpacing.sm + 2),
+                      decoration: BoxDecoration(
+                        color: AppColors.emeraldSoft,
+                        borderRadius: BorderRadius.circular(AppRadii.md),
+                      ),
+                      child: const Icon(
+                        Icons.account_balance_outlined,
+                        color: AppColors.emerald,
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Official Indian Complaint Resources',
+                            style: textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            'Verified helplines, official portals, and legal info vs. advice.',
+                            style: textTheme.bodyMedium,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            '5 verified portals • Tap to copy links',
                             style: textTheme.bodySmall?.copyWith(
                               color: AppColors.emeraldDark,
                               fontWeight: FontWeight.w600,
