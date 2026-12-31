@@ -13,27 +13,34 @@ void main() {
     expect(materialApp.theme?.colorScheme.primary, AppColors.emerald);
     expect(materialApp.theme?.colorScheme.surface, AppColors.white);
     expect(materialApp.theme?.scaffoldBackgroundColor, AppColors.background);
-    expect(find.text('Modern Emerald Theme'), findsOneWidget);
-    expect(find.text('Color Palette'), findsOneWidget);
   });
 
-  testWidgets('Counter increments and resets cleanly',
+  testWidgets('Bottom navigation switches across all 6 tabs cleanly',
       (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+
     await tester.pumpWidget(const MyApp());
 
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    final navBar = find.byType(BottomNavigationBar);
+    expect(navBar, findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    const tabs = [
+      ('Home', 'Welcome to Demo'),
+      ('Rights', 'Know Your Rights'),
+      ('Guides', 'Step-by-Step Guides'),
+      ('Quiz', 'Knowledge Quiz'),
+      ('Bookmarks', 'No Bookmarks Yet'),
+      ('Profile', 'Guest User'),
+    ];
 
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
-
-    await tester.tap(find.text('Reset'));
-    await tester.pump();
-
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    for (final (label, heading) in tabs) {
+      await tester.tap(
+        find.descendant(of: navBar, matching: find.text(label)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(heading), findsOneWidget);
+    }
   });
 }
