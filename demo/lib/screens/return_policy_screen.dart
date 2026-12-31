@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/return_policy_content.dart';
 import '../theme/app_theme.dart';
+import '../widgets/bookmark_button.dart';
 
 /// Clearly explains returns, replacements, and refunds policies with examples
 /// and notes that outcomes depend on applicable rules and seller terms.
@@ -32,6 +33,9 @@ class _ReturnPolicyScreenState extends State<ReturnPolicyScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Returns & Refunds'),
+        actions: const [
+          BookmarkIconButton(itemId: 'return-policy', isRight: false),
+        ],
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
           child: Divider(),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/consumer_right.dart';
 import '../theme/app_theme.dart';
+import '../widgets/bookmark_button.dart';
 
 /// Displays a clear, plain-language explanation of a single consumer right.
 class RightDetailScreen extends StatelessWidget {
@@ -19,6 +20,9 @@ class RightDetailScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(right.title),
+        actions: [
+          BookmarkIconButton(itemId: right.id, isRight: true),
+        ],
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
           child: Divider(),

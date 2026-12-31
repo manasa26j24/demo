@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/official_resources.dart';
 import '../theme/app_theme.dart';
+import '../widgets/bookmark_button.dart';
 
 /// Displays verified official Indian consumer complaint resources and clearly
 /// distinguishes general legal information from legal advice.
@@ -30,6 +31,9 @@ class OfficialResourcesScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Official India Resources'),
+        actions: const [
+          BookmarkIconButton(itemId: 'official-resources', isRight: false),
+        ],
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
           child: Divider(),

@@ -1,12 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:demo/main.dart';
 import 'package:demo/screens/home_screen.dart';
 import 'package:demo/screens/rights_screen.dart';
+import 'package:demo/services/bookmark_store.dart';
 import 'package:demo/theme/app_theme.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    BookmarkStore.instance.resetForTest();
+  });
   testWidgets('Applies emerald green, white, and light grey theme',
       (WidgetTester tester) async {
     await tester.pumpWidget(const MyApp());
@@ -425,6 +431,58 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('No results found'), findsNothing);
     expect(find.textContaining('Showing '), findsOneWidget);
+  });
+
+  testWidgets('Bookmarks save rights and guides locally and display on Bookmarks screen',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const MyApp());
+
+    final navBar = find.byType(BottomNavigationBar);
+
+    // Bookmark a consumer right
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Rights')));
+    await tester.pumpAndSettle();
+    final rights = find.byType(RightsScreen);
+    final safetyCard =
+        find.descendant(of: rights, matching: find.text('Right to Safety')).first;
+    await tester.ensureVisible(safetyCard);
+    await tester.tap(safetyCard);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Bookmark'));
+    await tester.pumpAndSettle();
+    expect(find.text('Saved to bookmarks'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Bookmark a guide
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Guides')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open Guide'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Bookmark'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Verify persistence via reload
+    BookmarkStore.instance.resetForTest();
+    await BookmarkStore.instance.load();
+
+    // Display on Bookmarks screen
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Bookmarks')));
+    await tester.pumpAndSettle();
+    expect(find.text('Saved Bookmarks'), findsOneWidget);
+    expect(find.text('Right to Safety'), findsOneWidget);
+    expect(find.text('How to Raise a Consumer Complaint'), findsOneWidget);
+
+    // Clear all returns to empty state
+    await tester.tap(find.text('Clear all'));
+    await tester.pumpAndSettle();
+    expect(find.text('No Bookmarks Yet'), findsOneWidget);
   });
 
   testWidgets('Bottom navigation switches across all 6 tabs cleanly',

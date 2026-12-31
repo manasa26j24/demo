@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/advertising_content.dart';
 import '../theme/app_theme.dart';
+import '../widgets/bookmark_button.dart';
 
 /// Explains false advertising, misleading claims, and hidden charges with
 /// examples and general steps for reporting suspected violations.
@@ -32,6 +33,9 @@ class _AdvertisingGuideScreenState extends State<AdvertisingGuideScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('False Ads & Fees'),
+        actions: const [
+          BookmarkIconButton(itemId: 'advertising', isRight: false),
+        ],
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
           child: Divider(),

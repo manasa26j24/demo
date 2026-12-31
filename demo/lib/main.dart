@@ -1,9 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
+import 'services/bookmark_store.dart';
 import 'theme/app_theme.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await BookmarkStore.instance.load();
   runApp(const MyApp());
 }
 

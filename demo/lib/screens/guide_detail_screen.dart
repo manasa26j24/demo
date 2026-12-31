@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/guide_content.dart';
 import '../theme/app_theme.dart';
+import '../widgets/bookmark_button.dart';
 
 /// Displays a step-by-step consumer guide with an interactive checklist.
 class GuideDetailScreen extends StatefulWidget {
@@ -37,6 +38,9 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(guide.title),
+        actions: [
+          BookmarkIconButton(itemId: guide.id, isRight: false),
+        ],
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
           child: Divider(),

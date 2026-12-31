@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/online_safety_tip.dart';
 import '../theme/app_theme.dart';
+import '../widgets/bookmark_button.dart';
 
 /// Explains safe online shopping, suspicious sellers, misleading offers,
 /// and practical digital payment protection tips.
@@ -32,6 +33,9 @@ class _OnlineSafetyScreenState extends State<OnlineSafetyScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Online Shopping Safety'),
+        actions: const [
+          BookmarkIconButton(itemId: 'online-safety', isRight: false),
+        ],
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
           child: Divider(),

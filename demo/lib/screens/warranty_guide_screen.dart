@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/warranty_content.dart';
 import '../theme/app_theme.dart';
+import '../widgets/bookmark_button.dart';
 
 /// Explains product warranties, warranty periods, proof of purchase,
 /// and common step-by-step warranty claim procedures with an example.
@@ -32,6 +33,9 @@ class _WarrantyGuideScreenState extends State<WarrantyGuideScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Product Warranties'),
+        actions: const [
+          BookmarkIconButton(itemId: 'warranties', isRight: false),
+        ],
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
           child: Divider(),
