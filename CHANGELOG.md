@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [9a28584] - 2026-12-31 13:23:00 IST
+
+- **Progression**: `6c25107` --> `2bbd2c3` --> `9a28584`
+- **Old Commit Hash**: `2bbd2c3`
+- **New Commit Hash**: `9a28584`
+- **Timestamp (IST)**: `2026-12-31 13:23:00 IST`
+- **Commit Message**: `feat(responsibilities): add consumer responsibilities with examples and return policy awareness`
+
+### Progression Summary
+Added `demo/lib/models/consumer_responsibility.dart` covering five practical consumer responsibilities: Check Bills & Receipts, Read Product Labels, Return Policy Awareness, Shop Safely & Compare Honestly, and Keep Proof & Act Responsibly, each with a summary, why it matters, a simple example, and a 3-item checklist.
+Updated `demo/lib/screens/rights_screen.dart` with a Consumer Responsibilities card list showing each example and a scrollable modal bottom sheet (`maxHeight` 85% with a pinned `Got it` button) displaying the full checklist.
+Updated `demo/test/widget_test.dart` to verify checking bills, product labels, return policy awareness, and the checklist sheet open/close flow; `flutter analyze` reported 0 issues and `flutter test` passed (8/8).
+
+### Keylogger Report
+The active log `setup/keylogger/Windows/logs/2026-12-31__13-04-34.log` grew from 793 bytes to 1,275 bytes during this step.
+No secret keywords were detected in the log scan, and raw `.log` files remain uncommitted.
+Earlier logs remain untouched and uncommitted.
+
+---
+
 ## [6c25107] - 2026-12-31 13:16:00 IST
 
 - **Progression**: `57e5eb6` --> `b1e8173` --> `6c25107`
