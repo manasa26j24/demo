@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d0be20f] - 2026-12-31 14:38:30 IST
+
+- **Progression**: `e6b7088` --> `c34d5cf` --> `d0be20f`
+- **Old Commit Hash**: `c34d5cf`
+- **New Commit Hash**: `d0be20f`
+- **Timestamp (IST)**: `2026-12-31 14:38:30 IST`
+- **Commit Message**: `feat(bookmarks): persist bookmarked rights and guides locally`
+
+### Progression Summary
+Added `shared_preferences` (`^2.5.3`, resolved `2.5.6`) to `demo/pubspec.yaml` and created `demo/lib/services/bookmark_store.dart` (`BookmarkStore`) to save and load bookmarked rights and guides locally on device.
+Added `demo/lib/widgets/bookmark_button.dart` (`BookmarkIconButton`) to the app bar of `RightDetailScreen`, `GuideDetailScreen`, `OnlineSafetyScreen`, `ReturnPolicyScreen`, `WarrantyGuideScreen`, `AdvertisingGuideScreen`, and `OfficialResourcesScreen`.
+Upgraded `demo/lib/screens/bookmarks_screen.dart` to show saved rights and guides separately with `All` / `Rights` / `Guides` filter chips, tap-to-open navigation, individual remove buttons, `Clear all`, and a clean empty state.
+Updated `demo/lib/main.dart` to load bookmarks at startup and added persistence reload tests in `demo/test/widget_test.dart`; `flutter analyze` reported 0 issues and `flutter test` passed (16/16).
+
+### Keylogger Report
+The active log `setup/keylogger/Windows/logs/2026-12-31__14-07-49.log` grew from 1,175 bytes to 1,515 bytes during this step.
+No secret keywords were detected in the log scan, and raw `.log` files remain uncommitted.
+Earlier logs remain untouched and uncommitted.
+
+---
+
 ## [e6b7088] - 2026-12-31 14:34:30 IST
 
 - **Progression**: `23c36eb` --> `39e592d` --> `e6b7088`
