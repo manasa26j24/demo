@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [57e5eb6] - 2026-12-31 13:12:30 IST
+
+- **Progression**: `37e2ae7` --> `2b7cd31` --> `57e5eb6`
+- **Old Commit Hash**: `2b7cd31`
+- **New Commit Hash**: `57e5eb6`
+- **Timestamp (IST)**: `2026-12-31 13:12:30 IST`
+- **Commit Message**: `feat(rights): add plain-language explanations with real-life examples and practical uses`
+
+### Progression Summary
+Added `demo/lib/models/consumer_right.dart` defining `ConsumerRight` and covering six foundational consumer rights (Safety, Information, Choose, Be Heard, Redressal, and Consumer Education) with plain-language meaning, importance, a relatable real-life example, and numbered practical applications.
+Added `demo/lib/screens/right_detail_screen.dart` displaying each right's Meaning, Why It Matters, Real-Life Example, and Practical Applications in rounded emerald, white, and soft-tint cards with overflow-safe headers.
+Updated `demo/lib/screens/rights_screen.dart` and `demo/lib/screens/home_screen.dart` so tapping any consumer right card opens its full explanation screen.
+Updated `demo/test/widget_test.dart` to verify all six rights and navigation into `RightDetailScreen` from both Rights and Home screens; `flutter analyze` reported 0 issues and `flutter test` passed (6/6).
+
+### Keylogger Report
+A newer active log `setup/keylogger/Windows/logs/2026-12-31__13-04-34.log` (779 bytes) was created during this session.
+No secret keywords were detected in the log scan, and raw `.log` files remain uncommitted.
+Earlier logs (`2026-12-31__11-50-54.log` and `2026-12-31__12-00-08.log`) remain untouched and uncommitted.
+
+---
+
 ## [37e2ae7] - 2026-12-31 13:05:30 IST
 
 - **Progression**: `d2b3ec1` --> `69ff18d` --> `37e2ae7`
