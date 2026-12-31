@@ -3,15 +3,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:demo/main.dart';
+import 'package:demo/models/quiz_content.dart';
 import 'package:demo/screens/home_screen.dart';
 import 'package:demo/screens/rights_screen.dart';
 import 'package:demo/services/bookmark_store.dart';
+import 'package:demo/services/quiz_score_store.dart';
 import 'package:demo/theme/app_theme.dart';
 
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     BookmarkStore.instance.resetForTest();
+    QuizScoreStore.instance.resetForTest();
   });
   testWidgets('Applies emerald green, white, and light grey theme',
       (WidgetTester tester) async {
@@ -545,10 +548,37 @@ void main() {
     expect(find.text('Final Score: 80%'), findsOneWidget);
     expect(find.text('4/5'), findsOneWidget);
     expect(find.text('Answer Review'), findsOneWidget);
+    expect(find.text('Your answer: Right to Safety'), findsOneWidget);
+    expect(find.text('Correct answer: Right to Information'), findsOneWidget);
+    expect(find.textContaining('Explanation:'), findsWidgets);
+
+    // Filter review to incorrect answers only
+    await tester.ensureVisible(find.text('Incorrect (1)'));
+    await tester.tap(find.text('Incorrect (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your answer: Right to Safety'), findsOneWidget);
+
+    // Retry incorrect question only
+    await tester.ensureVisible(find.text('Retry Incorrect (1)'));
+    await tester.tap(find.text('Retry Incorrect (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Question 1 of 1'), findsOneWidget);
+    await tester.tap(find.text('Right to Information'));
+    await tester.pumpAndSettle();
+    expect(find.text('Correct!'), findsOneWidget);
+    await tester.ensureVisible(find.text('See Final Score'));
+    await tester.tap(find.text('See Final Score'));
+    await tester.pumpAndSettle();
+    expect(find.text('Final Score: 100%'), findsOneWidget);
+
+    // Verify full quiz best score persisted locally
+    QuizScoreStore.instance.resetForTest();
+    await QuizScoreStore.instance.load(quizTopics.map((q) => q.id));
 
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     expect(find.text('Best: 4/5'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
   });
 
   testWidgets('Bottom navigation switches across all 6 tabs cleanly',

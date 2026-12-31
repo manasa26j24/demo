@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/quiz_content.dart';
+import '../services/quiz_score_store.dart';
 import '../theme/app_theme.dart';
 
-/// Interactive multiple-choice quiz player with instant answer feedback
-/// and a final score summary screen.
+/// Interactive multiple-choice quiz player with instant answer feedback,
+/// detailed post-completion answer explanations, and full/missed retry modes.
 class QuizPlayScreen extends StatefulWidget {
   const QuizPlayScreen({
     super.key,
@@ -18,6 +19,9 @@ class QuizPlayScreen extends StatefulWidget {
 }
 
 class _QuizPlayScreenState extends State<QuizPlayScreen> {
+  late List<QuizQuestion> _activeQuestions;
+  bool _isRetryMissedMode = false;
+  bool _showIncorrectOnly = false;
   int _currentIndex = 0;
   int _score = 0;
   int? _selectedOption;
@@ -27,9 +31,15 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
   static const _errorColor = Color(0xFFDC2626);
   static const _errorSoft = Color(0xFFFEF2F2);
 
+  @override
+  void initState() {
+    super.initState();
+    _activeQuestions = List<QuizQuestion>.of(widget.quiz.questions);
+  }
+
   void _selectOption(int index) {
     if (_selectedOption != null) return;
-    final question = widget.quiz.questions[_currentIndex];
+    final question = _activeQuestions[_currentIndex];
     final isCorrect = index == question.correctIndex;
 
     setState(() {
@@ -41,21 +51,50 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
     });
   }
 
-  void _nextQuestion() {
-    if (_currentIndex + 1 < widget.quiz.questions.length) {
+  Future<void> _nextQuestion() async {
+    if (_currentIndex + 1 < _activeQuestions.length) {
       setState(() {
         _currentIndex++;
         _selectedOption = null;
       });
     } else {
+      if (!_isRetryMissedMode) {
+        await QuizScoreStore.instance.recordScore(widget.quiz.id, _score);
+      }
+      if (!mounted) return;
       setState(() {
         _completed = true;
       });
     }
   }
 
-  void _retakeQuiz() {
+  void _retryFullQuiz() {
     setState(() {
+      _activeQuestions = List<QuizQuestion>.of(widget.quiz.questions);
+      _isRetryMissedMode = false;
+      _showIncorrectOnly = false;
+      _currentIndex = 0;
+      _score = 0;
+      _selectedOption = null;
+      _completed = false;
+      _answers.clear();
+    });
+  }
+
+  void _retryMissedQuestions() {
+    final missed = <QuizQuestion>[];
+    for (var i = 0; i < _activeQuestions.length; i++) {
+      final selected = i < _answers.length ? _answers[i] : null;
+      if (selected != _activeQuestions[i].correctIndex) {
+        missed.add(_activeQuestions[i]);
+      }
+    }
+    if (missed.isEmpty) return;
+
+    setState(() {
+      _activeQuestions = missed;
+      _isRetryMissedMode = true;
+      _showIncorrectOnly = false;
       _currentIndex = 0;
       _score = 0;
       _selectedOption = null;
@@ -66,18 +105,23 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
 
   String _scoreMessage(int score, int total) {
     final ratio = total == 0 ? 0.0 : score / total;
-    if (ratio >= 0.9) return 'Excellent! You know your consumer rights well.';
-    if (ratio >= 0.6) return 'Good job! Review the feedback to master the rest.';
-    return 'Nice try! Check the explanations below and try again.';
+    if (ratio == 1.0) return 'Perfect score! Every answer is spot on.';
+    if (ratio >= 0.8) return 'Excellent! Review the feedback to aim for 100%.';
+    if (ratio >= 0.6) return 'Good job! Check the missed answers and retry.';
+    return 'Keep practicing! Read the explanations below and retry.';
   }
 
   @override
   Widget build(BuildContext context) {
-    final total = widget.quiz.questions.length;
+    final total = _activeQuestions.length;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.quiz.title),
+        title: Text(
+          _isRetryMissedMode
+              ? 'Retry Missed • ${widget.quiz.title}'
+              : widget.quiz.title,
+        ),
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
           child: Divider(),
@@ -93,7 +137,7 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
 
   Widget _buildQuestion(BuildContext context, int total) {
     final textTheme = Theme.of(context).textTheme;
-    final question = widget.quiz.questions[_currentIndex];
+    final question = _activeQuestions[_currentIndex];
     final answered = _selectedOption != null;
     final isCorrect = answered && _selectedOption == question.correctIndex;
     final isLast = _currentIndex + 1 == total;
@@ -228,7 +272,9 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
             FilledButton.icon(
               onPressed: _nextQuestion,
               icon: Icon(
-                isLast ? Icons.emoji_events_outlined : Icons.arrow_forward_rounded,
+                isLast
+                    ? Icons.emoji_events_outlined
+                    : Icons.arrow_forward_rounded,
                 size: 18,
               ),
               label: Text(isLast ? 'See Final Score' : 'Next Question'),
@@ -242,7 +288,17 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
 
   Widget _buildSummary(BuildContext context, int total) {
     final textTheme = Theme.of(context).textTheme;
+    final incorrectCount = total - _score;
     final percent = total == 0 ? 0 : ((_score / total) * 100).round();
+
+    final reviewIndices = <int>[];
+    for (var i = 0; i < total; i++) {
+      final selected = i < _answers.length ? _answers[i] : null;
+      final isCorrect = selected == _activeQuestions[i].correctIndex;
+      if (!_showIncorrectOnly || !isCorrect) {
+        reviewIndices.add(i);
+      }
+    }
 
     return SingleChildScrollView(
       padding: AppSpacing.screenPadding,
@@ -292,19 +348,69 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
+
+          // Correct / Incorrect / Accuracy stat tiles
           Row(
             children: [
               Expanded(
-                child: FilledButton.icon(
-                  onPressed: _retakeQuiz,
-                  icon: const Icon(Icons.refresh_rounded, size: 18),
-                  label: const Text('Retake Quiz'),
+                child: _ScoreStatCard(
+                  label: 'Correct',
+                  value: '$_score',
+                  color: AppColors.emeraldDark,
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
+                child: _ScoreStatCard(
+                  label: 'Incorrect',
+                  value: '$incorrectCount',
+                  color: incorrectCount > 0 ? _errorColor : AppColors.textMuted,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: _ScoreStatCard(
+                  label: 'Score',
+                  value: '$percent%',
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+
+          // Retry & Done actions
+          if (incorrectCount > 0) ...[
+            FilledButton.icon(
+              onPressed: _retryMissedQuestions,
+              icon: const Icon(Icons.replay_rounded, size: 18),
+              label: Text(
+                'Retry Incorrect ($incorrectCount)',
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+          Row(
+            children: [
+              Expanded(
+                child: incorrectCount > 0
+                    ? OutlinedButton.icon(
+                        onPressed: _retryFullQuiz,
+                        icon: const Icon(Icons.refresh_rounded, size: 18),
+                        label: const Text('Retry Quiz'),
+                      )
+                    : FilledButton.icon(
+                        onPressed: _retryFullQuiz,
+                        icon: const Icon(Icons.refresh_rounded, size: 18),
+                        label: const Text('Retry Quiz'),
+                      ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
                 child: OutlinedButton(
-                  onPressed: () => Navigator.of(context).pop(_score),
+                  onPressed: () => Navigator.of(context).pop(
+                    _isRetryMissedMode ? null : _score,
+                  ),
                   child: const Text('Done'),
                 ),
               ),
@@ -312,20 +418,81 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
           ),
           const SizedBox(height: AppSpacing.lg),
 
-          // Answer review list
+          // Answer review header + filter chips
           Text('Answer Review', style: textTheme.titleMedium),
-          const SizedBox(height: AppSpacing.sm + 4),
-          for (var i = 0; i < total; i++) ...[
-            _ReviewCard(
-              index: i,
-              question: widget.quiz.questions[i],
-              selectedIndex: i < _answers.length ? _answers[i] : null,
-              errorColor: _errorColor,
+          const SizedBox(height: AppSpacing.sm),
+          if (incorrectCount > 0) ...[
+            Wrap(
+              spacing: AppSpacing.sm,
+              children: [
+                ChoiceChip(
+                  label: Text('All ($total)'),
+                  selected: !_showIncorrectOnly,
+                  onSelected: (_) =>
+                      setState(() => _showIncorrectOnly = false),
+                ),
+                ChoiceChip(
+                  label: Text('Incorrect ($incorrectCount)'),
+                  selected: _showIncorrectOnly,
+                  onSelected: (_) =>
+                      setState(() => _showIncorrectOnly = true),
+                ),
+              ],
             ),
-            if (i < total - 1) const SizedBox(height: AppSpacing.sm + 4),
+            const SizedBox(height: AppSpacing.sm + 4),
+          ],
+
+          for (var i = 0; i < reviewIndices.length; i++) ...[
+            _ReviewCard(
+              index: reviewIndices[i],
+              question: _activeQuestions[reviewIndices[i]],
+              selectedIndex: reviewIndices[i] < _answers.length
+                  ? _answers[reviewIndices[i]]
+                  : null,
+              errorColor: _errorColor,
+              errorSoft: _errorSoft,
+            ),
+            if (i < reviewIndices.length - 1)
+              const SizedBox(height: AppSpacing.sm + 4),
           ],
           const SizedBox(height: AppSpacing.md),
         ],
+      ),
+    );
+  }
+}
+
+class _ScoreStatCard extends StatelessWidget {
+  const _ScoreStatCard({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final String label;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.sm + 4,
+        ),
+        child: Column(
+          children: [
+            Text(
+              value,
+              style: textTheme.titleLarge?.copyWith(color: color),
+            ),
+            const SizedBox(height: 2),
+            Text(label, style: textTheme.bodySmall),
+          ],
+        ),
       ),
     );
   }
@@ -417,12 +584,14 @@ class _ReviewCard extends StatelessWidget {
     required this.question,
     required this.selectedIndex,
     required this.errorColor,
+    required this.errorSoft,
   });
 
   final int index;
   final QuizQuestion question;
   final int? selectedIndex;
   final Color errorColor;
+  final Color errorSoft;
 
   @override
   Widget build(BuildContext context) {
@@ -447,14 +616,39 @@ class _ReviewCard extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
-                  child: Text(
-                    'Q${index + 1}. ${question.question}',
-                    style: textTheme.labelLarge,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isCorrect ? 'Correct' : 'Incorrect',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: isCorrect
+                              ? AppColors.emeraldDark
+                              : errorColor,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Q${index + 1}. ${question.question}',
+                        style: textTheme.labelLarge,
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.xs + 2),
+            const SizedBox(height: AppSpacing.sm),
+            if (!isCorrect && selectedIndex != null) ...[
+              Text(
+                'Your answer: ${question.options[selectedIndex!]}',
+                style: textTheme.bodySmall?.copyWith(
+                  color: errorColor,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+            ],
             Text(
               'Correct answer: ${question.options[question.correctIndex]}',
               style: textTheme.bodySmall?.copyWith(
@@ -462,8 +656,26 @@ class _ReviewCard extends StatelessWidget {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(question.explanation, style: textTheme.bodySmall),
+            const SizedBox(height: AppSpacing.sm),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(AppSpacing.sm + 2),
+              decoration: BoxDecoration(
+                color: isCorrect ? AppColors.surfaceSubtle : errorSoft,
+                borderRadius: BorderRadius.circular(AppRadii.sm),
+                border: Border.all(
+                  color: isCorrect
+                      ? AppColors.border
+                      : errorColor.withValues(alpha: 0.25),
+                ),
+              ),
+              child: Text(
+                'Explanation: ${question.explanation}',
+                style: textTheme.bodySmall?.copyWith(
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
           ],
         ),
       ),
