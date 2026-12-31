@@ -7,6 +7,7 @@ import '../models/real_life_example.dart';
 import '../models/right_category.dart';
 import '../models/search_entry.dart';
 import '../theme/app_theme.dart';
+import '../widgets/responsive_container.dart';
 import '../widgets/state_feedback.dart';
 import 'advertising_guide_screen.dart';
 import 'guide_detail_screen.dart';
@@ -304,9 +305,10 @@ class _SearchScreenState extends State<SearchScreen> {
         ),
       ),
       body: SafeArea(
-        child: Padding(
-          padding: AppSpacing.screenPadding,
-          child: Column(
+        child: ResponsiveContainer(
+          child: Padding(
+            padding: AppSpacing.screenPadding,
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Search input
@@ -419,6 +421,7 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/quiz_content.dart';
 import '../services/quiz_score_store.dart';
 import '../theme/app_theme.dart';
+import '../widgets/responsive_container.dart';
 
 /// Interactive multiple-choice quiz player with instant answer feedback,
 /// detailed post-completion answer explanations, and full/missed retry modes.
@@ -128,9 +129,11 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
         ),
       ),
       body: SafeArea(
-        child: _completed
-            ? _buildSummary(context, total)
-            : _buildQuestion(context, total),
+        child: ResponsiveContainer(
+          child: _completed
+              ? _buildSummary(context, total)
+              : _buildQuestion(context, total),
+        ),
       ),
     );
   }
@@ -149,14 +152,19 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
         children: [
           // Progress row
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Question ${_currentIndex + 1} of $total',
-                style: textTheme.labelLarge?.copyWith(
-                  color: AppColors.emeraldDark,
+              Expanded(
+                child: Text(
+                  'Question ${_currentIndex + 1} of $total',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.labelLarge?.copyWith(
+                    color: AppColors.emeraldDark,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: AppSpacing.sm),
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.sm + 4,
@@ -169,6 +177,7 @@ class _QuizPlayScreenState extends State<QuizPlayScreen> {
                 ),
                 child: Text(
                   'Score: $_score',
+                  maxLines: 1,
                   style: textTheme.bodySmall?.copyWith(
                     color: AppColors.emeraldDark,
                     fontWeight: FontWeight.w600,

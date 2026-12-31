@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/consumer_right.dart';
 import '../theme/app_theme.dart';
 import '../widgets/bookmark_button.dart';
+import '../widgets/responsive_container.dart';
 
 /// Displays a clear, plain-language explanation of a single consumer right.
 class RightDetailScreen extends StatelessWidget {
@@ -29,7 +30,8 @@ class RightDetailScreen extends StatelessWidget {
         ),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: ResponsiveContainer(
+          child: SingleChildScrollView(
           padding: AppSpacing.screenPadding,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -215,6 +217,7 @@ class RightDetailScreen extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

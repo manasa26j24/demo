@@ -50,6 +50,7 @@ class GuidesScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Container(
                       padding: const EdgeInsets.all(AppSpacing.sm),
@@ -63,22 +64,26 @@ class GuidesScreen extends StatelessWidget {
                         size: 22,
                       ),
                     ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm + 4,
-                        vertical: AppSpacing.xs + 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.white.withValues(alpha: 0.18),
-                        borderRadius: AppRadii.pill,
-                      ),
-                      child: Text(
-                        '${featuredGuide.steps.length} steps',
-                        style: const TextStyle(
-                          color: AppColors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                    const SizedBox(width: AppSpacing.sm),
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm + 4,
+                          vertical: AppSpacing.xs + 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.white.withValues(alpha: 0.18),
+                          borderRadius: AppRadii.pill,
+                        ),
+                        child: Text(
+                          '${featuredGuide.steps.length} steps',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
@@ -472,6 +477,7 @@ class _GuideListCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.sm),
@@ -485,8 +491,16 @@ class _GuideListCard extends StatelessWidget {
                       size: 20,
                     ),
                   ),
-                  const Spacer(),
-                  Chip(label: Text(guide.readTime)),
+                  const SizedBox(width: AppSpacing.sm),
+                  Flexible(
+                    child: Chip(
+                      label: Text(
+                        guide.readTime,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: AppSpacing.sm + 4),

@@ -4,6 +4,7 @@ import '../models/online_safety_tip.dart';
 import '../theme/app_theme.dart';
 import '../widgets/bookmark_button.dart';
 import '../widgets/complete_guide_button.dart';
+import '../widgets/responsive_container.dart';
 
 /// Explains safe online shopping, suspicious sellers, misleading offers,
 /// and practical digital payment protection tips.
@@ -43,7 +44,8 @@ class _OnlineSafetyScreenState extends State<OnlineSafetyScreen> {
         ),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: ResponsiveContainer(
+          child: SingleChildScrollView(
           padding: AppSpacing.screenPadding,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -59,6 +61,7 @@ class _OnlineSafetyScreenState extends State<OnlineSafetyScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Container(
                           padding: const EdgeInsets.all(AppSpacing.sm + 2),
@@ -72,22 +75,26 @@ class _OnlineSafetyScreenState extends State<OnlineSafetyScreen> {
                             size: 24,
                           ),
                         ),
-                        const Spacer(),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.sm + 4,
-                            vertical: AppSpacing.xs + 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.white.withValues(alpha: 0.18),
-                            borderRadius: AppRadii.pill,
-                          ),
-                          child: const Text(
-                            'Safety Guide',
-                            style: TextStyle(
-                              color: AppColors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                        const SizedBox(width: AppSpacing.sm),
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm + 4,
+                              vertical: AppSpacing.xs + 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.white.withValues(alpha: 0.18),
+                              borderRadius: AppRadii.pill,
+                            ),
+                            child: const Text(
+                              'Safety Guide',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: AppColors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ),
@@ -185,6 +192,7 @@ class _OnlineSafetyScreenState extends State<OnlineSafetyScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }

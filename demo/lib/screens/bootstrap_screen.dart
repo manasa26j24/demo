@@ -8,6 +8,7 @@ import '../services/local_storage_service.dart';
 import '../services/progress_store.dart';
 import '../services/quiz_score_store.dart';
 import '../theme/app_theme.dart';
+import '../widgets/responsive_container.dart';
 import '../widgets/state_feedback.dart';
 
 /// Restores saved local data with a loading indicator and offers Retry or
@@ -81,11 +82,13 @@ class _BootstrapScreenState extends State<BootstrapScreen> {
     if (_loading) {
       return const Scaffold(
         body: SafeArea(
-          child: Padding(
-            padding: AppSpacing.screenPadding,
-            child: LoadingStateCard(
-              message: 'Loading your saved data...',
-              subtitle: 'Restoring bookmarks, progress, and quiz scores',
+          child: ResponsiveContainer(
+            child: Padding(
+              padding: AppSpacing.screenPadding,
+              child: LoadingStateCard(
+                message: 'Loading your saved data...',
+                subtitle: 'Restoring bookmarks, progress, and quiz scores',
+              ),
             ),
           ),
         ),
@@ -95,15 +98,17 @@ class _BootstrapScreenState extends State<BootstrapScreen> {
     if (_errorMessage != null) {
       return Scaffold(
         body: SafeArea(
-          child: Padding(
-            padding: AppSpacing.screenPadding,
-            child: ErrorStateCard(
-              title: 'Unable to Load Data',
-              message: _errorMessage!,
-              onRetry: _loadData,
-              retryLabel: 'Retry',
-              secondaryLabel: 'Continue',
-              onSecondary: _continueOffline,
+          child: ResponsiveContainer(
+            child: Padding(
+              padding: AppSpacing.screenPadding,
+              child: ErrorStateCard(
+                title: 'Unable to Load Data',
+                message: _errorMessage!,
+                onRetry: _loadData,
+                retryLabel: 'Retry',
+                secondaryLabel: 'Continue',
+                onSecondary: _continueOffline,
+              ),
             ),
           ),
         ),

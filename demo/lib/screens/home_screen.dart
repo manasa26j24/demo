@@ -47,6 +47,7 @@ class HomeScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Container(
                       padding: const EdgeInsets.all(AppSpacing.sm),
@@ -60,22 +61,26 @@ class HomeScreen extends StatelessWidget {
                         size: 22,
                       ),
                     ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm + 4,
-                        vertical: AppSpacing.xs + 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.white.withValues(alpha: 0.18),
-                        borderRadius: AppRadii.pill,
-                      ),
-                      child: const Text(
-                        'Consumer Guide',
-                        style: TextStyle(
-                          color: AppColors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                    const SizedBox(width: AppSpacing.sm),
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm + 4,
+                          vertical: AppSpacing.xs + 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.white.withValues(alpha: 0.18),
+                          borderRadius: AppRadii.pill,
+                        ),
+                        child: const Text(
+                          'Consumer Guide',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: AppColors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
@@ -147,42 +152,51 @@ class HomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
 
-          // Quick-access features
+          // Quick-access features (adapts columns and card height to screen width)
           Text('Quick Access', style: textTheme.titleMedium),
           const SizedBox(height: AppSpacing.sm + 4),
-          GridView.count(
-            crossAxisCount: 2,
-            mainAxisSpacing: AppSpacing.sm + 4,
-            crossAxisSpacing: AppSpacing.sm + 4,
-            childAspectRatio: 1.5,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            children: [
-              _QuickAccessCard(
-                icon: Icons.gavel_outlined,
-                title: 'Rights',
-                subtitle: 'Core protections',
-                onTap: () => onNavigate(1),
-              ),
-              _QuickAccessCard(
-                icon: Icons.menu_book_outlined,
-                title: 'Guides',
-                subtitle: 'Step-by-step help',
-                onTap: () => onNavigate(2),
-              ),
-              _QuickAccessCard(
-                icon: Icons.quiz_outlined,
-                title: 'Quiz',
-                subtitle: 'Test knowledge',
-                onTap: () => onNavigate(3),
-              ),
-              _QuickAccessCard(
-                icon: Icons.bookmark_outline,
-                title: 'Bookmarks',
-                subtitle: 'Saved items',
-                onTap: () => onNavigate(4),
-              ),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isWide = constraints.maxWidth >= 560;
+              final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+              final cardExtent = (128.0 * textScale).clamp(124.0, 168.0);
+              return GridView(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: isWide ? 4 : 2,
+                  mainAxisSpacing: AppSpacing.sm + 4,
+                  crossAxisSpacing: AppSpacing.sm + 4,
+                  mainAxisExtent: cardExtent,
+                ),
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                children: [
+                  _QuickAccessCard(
+                    icon: Icons.gavel_outlined,
+                    title: 'Rights',
+                    subtitle: 'Core protections',
+                    onTap: () => onNavigate(1),
+                  ),
+                  _QuickAccessCard(
+                    icon: Icons.menu_book_outlined,
+                    title: 'Guides',
+                    subtitle: 'Step-by-step help',
+                    onTap: () => onNavigate(2),
+                  ),
+                  _QuickAccessCard(
+                    icon: Icons.quiz_outlined,
+                    title: 'Quiz',
+                    subtitle: 'Test knowledge',
+                    onTap: () => onNavigate(3),
+                  ),
+                  _QuickAccessCard(
+                    icon: Icons.bookmark_outline,
+                    title: 'Bookmarks',
+                    subtitle: 'Saved items',
+                    onTap: () => onNavigate(4),
+                  ),
+                ],
+              );
+            },
           ),
           const SizedBox(height: AppSpacing.lg),
 
@@ -495,6 +509,7 @@ class _GuideCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.sm),
@@ -504,8 +519,16 @@ class _GuideCard extends StatelessWidget {
                     ),
                     child: Icon(icon, color: AppColors.emerald, size: 20),
                   ),
-                  const Spacer(),
-                  Chip(label: Text(readTime)),
+                  const SizedBox(width: AppSpacing.sm),
+                  Flexible(
+                    child: Chip(
+                      label: Text(
+                        readTime,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: AppSpacing.sm + 4),

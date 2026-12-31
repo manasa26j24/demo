@@ -8,6 +8,7 @@ import 'screens/quiz_screen.dart';
 import 'screens/rights_screen.dart';
 import 'screens/search_screen.dart';
 import 'theme/app_theme.dart';
+import 'widgets/responsive_container.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -74,7 +75,13 @@ class _AppShellState extends State<AppShell> {
               ),
             ),
             const SizedBox(width: AppSpacing.sm + 4),
-            Text(_titles[_selectedIndex]),
+            Expanded(
+              child: Text(
+                _titles[_selectedIndex],
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ],
         ),
         actions: [
@@ -94,9 +101,11 @@ class _AppShellState extends State<AppShell> {
         ),
       ),
       body: SafeArea(
-        child: IndexedStack(
-          index: _selectedIndex,
-          children: pages,
+        child: ResponsiveContainer(
+          child: IndexedStack(
+            index: _selectedIndex,
+            children: pages,
+          ),
         ),
       ),
       bottomNavigationBar: DecoratedBox(

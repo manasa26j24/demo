@@ -825,6 +825,56 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('All tabs and sub-screens render cleanly on compact phone (320x640, large text) and tablet (840x600)',
+      (WidgetTester tester) async {
+    addTearDown(tester.view.reset);
+
+    // Compact Android phone with larger reading text enabled
+    tester.view.physicalSize = const Size(640, 1280);
+    tester.view.devicePixelRatio = 2.0;
+    await AppSettingsStore.instance.setLargeText(true);
+    await BookmarkStore.instance.toggleRight('safety');
+    await BookmarkStore.instance.toggleGuide('complaint-guide');
+
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    final navBar = find.byType(BottomNavigationBar);
+    for (final label in ['Home', 'Rights', 'Guides', 'Quiz', 'Bookmarks', 'Profile']) {
+      await tester.tap(find.descendant(of: navBar, matching: find.text(label)));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: 'Overflow on $label (320x640)');
+    }
+
+    // Open Search on compact phone
+    await tester.tap(find.byTooltip('Search'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull, reason: 'Overflow on Search (320x640)');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Open Quiz Play screen on compact phone
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Quiz')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start').first);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull, reason: 'Overflow on QuizPlay (320x640)');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Tablet landscape layout
+    tester.view.physicalSize = const Size(1680, 1200);
+    tester.view.devicePixelRatio = 2.0;
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    for (final label in ['Home', 'Rights', 'Guides', 'Quiz', 'Bookmarks', 'Profile']) {
+      await tester.tap(find.descendant(of: navBar, matching: find.text(label)));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: 'Overflow on $label (840x600)');
+    }
+  });
+
   testWidgets('Bottom navigation switches across all 6 tabs cleanly',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 2400);

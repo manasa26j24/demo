@@ -4,6 +4,7 @@ import '../models/return_policy_content.dart';
 import '../theme/app_theme.dart';
 import '../widgets/bookmark_button.dart';
 import '../widgets/complete_guide_button.dart';
+import '../widgets/responsive_container.dart';
 
 /// Clearly explains returns, replacements, and refunds policies with examples
 /// and notes that outcomes depend on applicable rules and seller terms.
@@ -43,7 +44,8 @@ class _ReturnPolicyScreenState extends State<ReturnPolicyScreen> {
         ),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: ResponsiveContainer(
+          child: SingleChildScrollView(
           padding: AppSpacing.screenPadding,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -59,6 +61,7 @@ class _ReturnPolicyScreenState extends State<ReturnPolicyScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Container(
                           padding: const EdgeInsets.all(AppSpacing.sm + 2),
@@ -72,22 +75,26 @@ class _ReturnPolicyScreenState extends State<ReturnPolicyScreen> {
                             size: 24,
                           ),
                         ),
-                        const Spacer(),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.sm + 4,
-                            vertical: AppSpacing.xs + 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.white.withValues(alpha: 0.18),
-                            borderRadius: AppRadii.pill,
-                          ),
-                          child: const Text(
-                            'Policy Guide',
-                            style: TextStyle(
-                              color: AppColors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                        const SizedBox(width: AppSpacing.sm),
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm + 4,
+                              vertical: AppSpacing.xs + 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.white.withValues(alpha: 0.18),
+                              borderRadius: AppRadii.pill,
+                            ),
+                            child: const Text(
+                              'Policy Guide',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: AppColors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ),
@@ -275,6 +282,7 @@ class _ReturnPolicyScreenState extends State<ReturnPolicyScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }
