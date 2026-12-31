@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5eecfbf] - 2026-12-31 14:10:00 IST
+
+- **Progression**: `eb13347` --> `1e0b1db` --> `5eecfbf`
+- **Old Commit Hash**: `1e0b1db`
+- **New Commit Hash**: `5eecfbf`
+- **Timestamp (IST)**: `2026-12-31 14:10:00 IST`
+- **Commit Message**: `feat(warranties): add product warranties, periods, proof of purchase, and claim procedure guide`
+
+### Progression Summary
+Added `demo/lib/models/warranty_content.dart` covering What Is a Product Warranty, Warranty Periods, and Proof of Purchase with examples and key points, a real-life mixer grinder claim scenario, 5 step-by-step claim procedure steps, a 4-item checklist, and a coverage terms note.
+Added `demo/lib/screens/warranty_guide_screen.dart` featuring an emerald hero header, coverage note banner, rounded topic cards, highlighted real-life claim example card, numbered claim procedure steps, and an interactive **Warranty Claim Checklist**.
+Updated `demo/lib/screens/guides_screen.dart` to link a **Product Warranties & Claims** card directly to `WarrantyGuideScreen`.
+Updated `demo/test/widget_test.dart` to verify all warranty sections, the claim example, claim steps, and interactive checklist toggling; `flutter analyze` reported 0 issues and `flutter test` passed (12/12).
+
+### Keylogger Report
+A new active log `setup/keylogger/Windows/logs/2026-12-31__14-07-49.log` (248 bytes) was created during this step.
+No secret keywords were detected in the log scan, and raw `.log` files remain uncommitted.
+Earlier logs remain untouched and uncommitted.
+
+---
+
 ## [eb13347] - 2026-12-31 13:49:30 IST
 
 - **Progression**: `d3e422d` --> `6d9cfb3` --> `eb13347`
