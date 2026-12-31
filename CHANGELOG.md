@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [37e2ae7] - 2026-12-31 13:05:30 IST
+
+- **Progression**: `d2b3ec1` --> `69ff18d` --> `37e2ae7`
+- **Old Commit Hash**: `69ff18d`
+- **New Commit Hash**: `37e2ae7`
+- **Timestamp (IST)**: `2026-12-31 13:05:30 IST`
+- **Commit Message**: `feat(categories): add product purchase, online shopping, and services categories`
+
+### Progression Summary
+Added `demo/lib/models/right_category.dart` defining `RightCategory` and the three categories: Product Purchase, Online Shopping, and Services, each with an icon, short description, and key protections.
+Updated `demo/lib/screens/rights_screen.dart` to display the three categories with a scrollable modal bottom sheet showing key protections, plus Core Consumer Rights below.
+Updated `demo/lib/screens/home_screen.dart` to showcase the three categories in a dedicated Categories section linking to the Rights tab.
+Updated `demo/test/widget_test.dart` to verify categories on both Home and Rights screens and the detail sheet open/close flow; `flutter analyze` reported 0 issues and `flutter test` passed (4/4).
+
+### Keylogger Report
+The active log `setup/keylogger/Windows/logs/2026-12-31__12-00-08.log` grew from 2,343 bytes to 2,515 bytes during this step.
+No secret keywords were detected in the log scan, and raw `.log` files remain uncommitted.
+The earlier log `2026-12-31__11-50-54.log` remains unchanged from the initial session.
+
+---
+
 ## [d2b3ec1] - 2026-12-31 12:52:00 IST
 
 - **Progression**: `6e21ed0` --> `33e2987` --> `d2b3ec1`
