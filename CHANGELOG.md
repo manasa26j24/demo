@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e6b7088] - 2026-12-31 14:34:30 IST
+
+- **Progression**: `23c36eb` --> `39e592d` --> `e6b7088`
+- **Old Commit Hash**: `39e592d`
+- **New Commit Hash**: `e6b7088`
+- **Timestamp (IST)**: `2026-12-31 14:34:30 IST`
+- **Commit Message**: `feat(search): add unified search for rights, legal topics, guides, and examples`
+
+### Progression Summary
+Added `demo/lib/models/search_entry.dart` building an offline ranked search index across consumer rights, categories, responsibilities, legal/safety topics (online shopping safety, refunds/returns, warranties, false ads/hidden charges, official Indian resources), guides, and real-life examples.
+Added `demo/lib/screens/search_screen.dart` with an autofocused search field, type filter chips (`All`, `Rights`, `Legal Topics`, `Guides`, `Examples`), suggested keywords, direct navigation to every matching screen or detail sheet, and a clear **No results found** empty state with a `Clear Search` action.
+Updated `demo/lib/app.dart` with a Search icon button in the app bar across all tabs and added a quick search bar card on `demo/lib/screens/home_screen.dart`.
+Updated `demo/test/widget_test.dart` to verify searching by topic and helpline keyword (`warranty`, `1915`), the empty state message, and clearing search; `flutter analyze` reported 0 issues and `flutter test` passed (15/15).
+
+### Keylogger Report
+The active log `setup/keylogger/Windows/logs/2026-12-31__14-07-49.log` grew from 947 bytes to 1,175 bytes during this step.
+No secret keywords were detected in the log scan, and raw `.log` files remain uncommitted.
+Earlier logs remain untouched and uncommitted.
+
+---
+
 ## [23c36eb] - 2026-12-31 14:31:30 IST
 
 - **Progression**: `29b3cde` --> `c722ecc` --> `23c36eb`
