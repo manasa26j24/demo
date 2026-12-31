@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [67d50d9] - 2026-12-31 15:24:30 IST
+
+- **Progression**: `62494fd` --> `a3f852a` --> `67d50d9`
+- **Old Commit Hash**: `a3f852a`
+- **New Commit Hash**: `67d50d9`
+- **Timestamp (IST)**: `2026-12-31 15:24:30 IST`
+- **Commit Message**: `feat(responsive): adapt all screens across phone and tablet sizes and fix badge overflows`
+
+### Progression Summary
+Added `demo/lib/widgets/responsive_container.dart` (`ResponsiveContainer`, `maxWidth: 760`) and wrapped the main app shell and all pushed sub-screens so tablets and landscape screens stay cleanly centered without over-stretching while phones use full width.
+Updated `demo/lib/screens/home_screen.dart` Quick Access grid to adapt dynamically between 2 and 4 columns with text-scale-aware card heights, and wrapped the app bar title in `Expanded` with ellipsis truncation in `demo/lib/app.dart`.
+Replaced fixed `Spacer()` badge rows across all 9 hero/card header screens (`Home`, `Guides`, `GuideDetail`, `OnlineSafety`, `ReturnPolicy`, `WarrantyGuide`, `AdvertisingGuide`, `OfficialResources`, and `QuizPlay`) with overflow-safe `spaceBetween` + `Flexible`/`Expanded` layouts with ellipsis truncation, eliminating the 14px overflow on compact `320×640` phones with larger text enabled.
+Added multi-size responsive tests (`320×640` large text + `840×600` tablet) in `demo/test/widget_test.dart`; `flutter analyze` reported 0 issues and `flutter test` passed (22/22).
+
+### Keylogger Report
+The active log `setup/keylogger/Windows/logs/2026-12-31__15-00-00.log` grew from 830 bytes to 1,388 bytes during this step.
+No secret keywords were detected in the log scan, and raw `.log` files remain uncommitted.
+Earlier logs remain untouched and uncommitted.
+
+---
+
 ## [62494fd] - 2026-12-31 15:09:30 IST
 
 - **Progression**: `0a9fecc` --> `0615680` --> `62494fd`
