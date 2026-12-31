@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/warranty_content.dart';
 import '../theme/app_theme.dart';
 import '../widgets/bookmark_button.dart';
+import '../widgets/complete_guide_button.dart';
 
 /// Explains product warranties, warranty periods, proof of purchase,
 /// and common step-by-step warranty claim procedures with an example.
@@ -283,6 +284,8 @@ class _WarrantyGuideScreenState extends State<WarrantyGuideScreen> {
                   ),
                 ),
               ),
+              const SizedBox(height: AppSpacing.md),
+              const CompleteGuideCard(guideId: 'warranties'),
               const SizedBox(height: AppSpacing.md),
             ],
           ),

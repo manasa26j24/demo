@@ -47,6 +47,18 @@ class QuizScoreStore extends ChangeNotifier {
     }
   }
 
+  /// Clears all persisted quiz scores from memory and local storage.
+  Future<void> clearAll(Iterable<String> quizIds) async {
+    _bestScores.clear();
+    _lastScores.clear();
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    for (final id in quizIds) {
+      await prefs.remove('$_bestPrefix$id');
+      await prefs.remove('$_lastPrefix$id');
+    }
+  }
+
   /// Resets in-memory state for isolated tests.
   @visibleForTesting
   void resetForTest() {

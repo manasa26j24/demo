@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/return_policy_content.dart';
 import '../theme/app_theme.dart';
 import '../widgets/bookmark_button.dart';
+import '../widgets/complete_guide_button.dart';
 
 /// Clearly explains returns, replacements, and refunds policies with examples
 /// and notes that outcomes depend on applicable rules and seller terms.
@@ -267,6 +268,8 @@ class _ReturnPolicyScreenState extends State<ReturnPolicyScreen> {
                   ),
                 ),
               ),
+              const SizedBox(height: AppSpacing.md),
+              const CompleteGuideCard(guideId: 'return-policy'),
               const SizedBox(height: AppSpacing.md),
             ],
           ),

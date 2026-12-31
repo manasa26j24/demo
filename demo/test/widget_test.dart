@@ -7,6 +7,7 @@ import 'package:demo/models/quiz_content.dart';
 import 'package:demo/screens/home_screen.dart';
 import 'package:demo/screens/rights_screen.dart';
 import 'package:demo/services/bookmark_store.dart';
+import 'package:demo/services/progress_store.dart';
 import 'package:demo/services/quiz_score_store.dart';
 import 'package:demo/theme/app_theme.dart';
 
@@ -14,6 +15,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     BookmarkStore.instance.resetForTest();
+    ProgressStore.instance.resetForTest();
     QuizScoreStore.instance.resetForTest();
   });
   testWidgets('Applies emerald green, white, and light grey theme',
@@ -579,6 +581,56 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Best: 4/5'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
+  });
+
+  testWidgets('Learning progress tracks completed guides and quiz scores locally',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const MyApp());
+
+    final navBar = find.byType(BottomNavigationBar);
+
+    // Mark Complaint Guide completed
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Guides')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open Guide'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Complete'));
+    await tester.tap(find.text('Complete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Guide Completed'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Record a quiz score
+    await QuizScoreStore.instance.recordScore('rights-basics', 4);
+
+    // Simulate app restart restore
+    ProgressStore.instance.resetForTest();
+    QuizScoreStore.instance.resetForTest();
+    await ProgressStore.instance.load();
+    await QuizScoreStore.instance.load(quizTopics.map((q) => q.id));
+
+    // Verify restored progress on Profile tab
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Profile')));
+    await tester.pumpAndSettle();
+    expect(find.text('Learning Progress'), findsOneWidget);
+    expect(find.text('1/8'), findsOneWidget);
+    expect(find.text('1/3'), findsOneWidget);
+    expect(find.text('4/15 pts'), findsOneWidget);
+    expect(find.text('4/5'), findsOneWidget);
+
+    // Reset clears progress back to zero
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reset Learning Progress'));
+    await tester.pumpAndSettle();
+    expect(find.text('0/8'), findsOneWidget);
+    expect(find.text('0/3'), findsOneWidget);
+    expect(find.text('0/15 pts'), findsOneWidget);
   });
 
   testWidgets('Bottom navigation switches across all 6 tabs cleanly',

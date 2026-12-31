@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/online_safety_tip.dart';
 import '../theme/app_theme.dart';
 import '../widgets/bookmark_button.dart';
+import '../widgets/complete_guide_button.dart';
 
 /// Explains safe online shopping, suspicious sellers, misleading offers,
 /// and practical digital payment protection tips.
@@ -177,6 +178,8 @@ class _OnlineSafetyScreenState extends State<OnlineSafetyScreen> {
                   ),
                 ),
               ),
+              const SizedBox(height: AppSpacing.md),
+              const CompleteGuideCard(guideId: 'online-safety'),
               const SizedBox(height: AppSpacing.md),
             ],
           ),

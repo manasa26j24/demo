@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/advertising_content.dart';
 import '../theme/app_theme.dart';
 import '../widgets/bookmark_button.dart';
+import '../widgets/complete_guide_button.dart';
 
 /// Explains false advertising, misleading claims, and hidden charges with
 /// examples and general steps for reporting suspected violations.
@@ -235,6 +236,8 @@ class _AdvertisingGuideScreenState extends State<AdvertisingGuideScreen> {
                   ),
                 ),
               ),
+              const SizedBox(height: AppSpacing.md),
+              const CompleteGuideCard(guideId: 'advertising'),
               const SizedBox(height: AppSpacing.md),
             ],
           ),

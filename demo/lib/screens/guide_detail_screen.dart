@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/guide_content.dart';
 import '../theme/app_theme.dart';
 import '../widgets/bookmark_button.dart';
+import '../widgets/complete_guide_button.dart';
 
 /// Displays a step-by-step consumer guide with an interactive checklist.
 class GuideDetailScreen extends StatefulWidget {
@@ -188,6 +189,8 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                   ),
                 ),
               ),
+              const SizedBox(height: AppSpacing.md),
+              CompleteGuideCard(guideId: guide.id),
               const SizedBox(height: AppSpacing.md),
             ],
           ),

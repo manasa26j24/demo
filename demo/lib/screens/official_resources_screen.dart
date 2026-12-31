@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/official_resources.dart';
 import '../theme/app_theme.dart';
 import '../widgets/bookmark_button.dart';
+import '../widgets/complete_guide_button.dart';
 
 /// Displays verified official Indian consumer complaint resources and clearly
 /// distinguishes general legal information from legal advice.
@@ -206,6 +207,8 @@ class OfficialResourcesScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(height: AppSpacing.md),
+              const CompleteGuideCard(guideId: 'official-resources'),
               const SizedBox(height: AppSpacing.md),
             ],
           ),
