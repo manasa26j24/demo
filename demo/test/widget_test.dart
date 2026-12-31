@@ -485,6 +485,72 @@ void main() {
     expect(find.text('No Bookmarks Yet'), findsOneWidget);
   });
 
+  testWidgets('Multiple-choice quiz provides instant feedback and final score',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const MyApp());
+
+    final navBar = find.byType(BottomNavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Quiz')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Consumer Rights Basics'), findsOneWidget);
+    expect(find.text('Consumer Responsibilities'), findsOneWidget);
+    await tester.tap(find.text('Start').first);
+    await tester.pumpAndSettle();
+
+    // Q1: correct answer
+    await tester.tap(find.text('Right to Safety'));
+    await tester.pumpAndSettle();
+    expect(find.text('Correct!'), findsOneWidget);
+    await tester.ensureVisible(find.text('Next Question'));
+    await tester.tap(find.text('Next Question'));
+    await tester.pumpAndSettle();
+
+    // Q2: wrong answer shows feedback
+    await tester.tap(find.text('Right to Safety'));
+    await tester.pumpAndSettle();
+    expect(find.text('Not quite right'), findsOneWidget);
+    await tester.ensureVisible(find.text('Next Question'));
+    await tester.tap(find.text('Next Question'));
+    await tester.pumpAndSettle();
+
+    // Q3: correct answer
+    await tester.tap(find.text('Right to Choose'));
+    await tester.pumpAndSettle();
+    expect(find.text('Correct!'), findsOneWidget);
+    await tester.ensureVisible(find.text('Next Question'));
+    await tester.tap(find.text('Next Question'));
+    await tester.pumpAndSettle();
+
+    // Q4: correct answer
+    await tester.tap(find.text('Your concerns are received and fairly considered'));
+    await tester.pumpAndSettle();
+    expect(find.text('Correct!'), findsOneWidget);
+    await tester.ensureVisible(find.text('Next Question'));
+    await tester.tap(find.text('Next Question'));
+    await tester.pumpAndSettle();
+
+    // Q5: correct answer and final score
+    await tester.tap(find.text('Right to Redressal'));
+    await tester.pumpAndSettle();
+    expect(find.text('Correct!'), findsOneWidget);
+    await tester.ensureVisible(find.text('See Final Score'));
+    await tester.tap(find.text('See Final Score'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Final Score: 80%'), findsOneWidget);
+    expect(find.text('4/5'), findsOneWidget);
+    expect(find.text('Answer Review'), findsOneWidget);
+
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('Best: 4/5'), findsOneWidget);
+  });
+
   testWidgets('Bottom navigation switches across all 6 tabs cleanly',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
