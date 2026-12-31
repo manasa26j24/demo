@@ -42,17 +42,23 @@ class ProgressStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Toggles completion for a guide and persists the updated set safely.
-  Future<bool> toggleGuideCompleted(String guideId) async {
+  /// Toggles completion for a guide and returns `(isCompleted, persisted)`.
+  Future<(bool, bool)> toggleGuideCompletedWithStatus(String guideId) async {
     final completed = _completedGuideIds.add(guideId);
     if (!completed) {
       _completedGuideIds.remove(guideId);
     }
     notifyListeners();
-    await LocalStorageService.instance.writeStringList(
+    final persisted = await LocalStorageService.instance.writeStringList(
       _completedGuidesKey,
       _completedGuideIds.toList()..sort(),
     );
+    return (completed, persisted);
+  }
+
+  /// Toggles completion for a guide and persists the updated set safely.
+  Future<bool> toggleGuideCompleted(String guideId) async {
+    final (completed, _) = await toggleGuideCompletedWithStatus(guideId);
     return completed;
   }
 

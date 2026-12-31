@@ -7,6 +7,7 @@ import '../models/real_life_example.dart';
 import '../models/right_category.dart';
 import '../models/search_entry.dart';
 import '../theme/app_theme.dart';
+import '../widgets/state_feedback.dart';
 import 'advertising_guide_screen.dart';
 import 'guide_detail_screen.dart';
 import 'official_resources_screen.dart';
@@ -18,7 +19,13 @@ import 'warranty_guide_screen.dart';
 /// Unified offline search across consumer rights, legal topics, guides,
 /// categories, responsibilities, and real-life examples.
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key});
+  const SearchScreen({
+    super.key,
+    this.indexLoader,
+  });
+
+  /// Optional override used to test loading and error recovery paths.
+  final Future<List<SearchEntry>> Function()? indexLoader;
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -26,7 +33,9 @@ class SearchScreen extends StatefulWidget {
 
 class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _controller = TextEditingController();
-  late final List<SearchEntry> _allEntries;
+  List<SearchEntry> _allEntries = const [];
+  bool _isLoading = false;
+  String? _searchError;
   SearchEntryType? _selectedType;
   String _query = '';
 
@@ -42,7 +51,50 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   void initState() {
     super.initState();
-    _allEntries = buildSearchIndex();
+    if (widget.indexLoader != null) {
+      _loadIndexAsync();
+    } else {
+      _loadIndexSync();
+    }
+  }
+
+  void _loadIndexSync() {
+    try {
+      _allEntries = buildSearchIndex();
+      _searchError = null;
+      _isLoading = false;
+    } catch (_) {
+      _allEntries = const [];
+      _searchError =
+          'We couldn’t load the search index right now. Please try again.';
+      _isLoading = false;
+    }
+  }
+
+  Future<void> _loadIndexAsync() async {
+    setState(() {
+      _isLoading = true;
+      _searchError = null;
+    });
+    try {
+      final entries = widget.indexLoader != null
+          ? await widget.indexLoader!()
+          : buildSearchIndex();
+      if (!mounted) return;
+      setState(() {
+        _allEntries = entries;
+        _isLoading = false;
+        _searchError = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _allEntries = const [];
+        _isLoading = false;
+        _searchError =
+            'We couldn’t load search results right now. Please retry.';
+      });
+    }
   }
 
   @override
@@ -332,25 +384,36 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
               const SizedBox(height: AppSpacing.sm),
 
-              // Results list or friendly empty state
+              // Results list, loading indicator, error state, or empty state
               Expanded(
-                child: results.isEmpty
-                    ? _EmptyResultsState(
-                        query: _query.trim(),
-                        onClear: _clearSearch,
+                child: _isLoading
+                    ? const LoadingStateCard(
+                        message: 'Loading search results...',
                       )
-                    : ListView.separated(
-                        itemCount: results.length,
-                        separatorBuilder: (_, _) =>
-                            const SizedBox(height: AppSpacing.sm + 4),
-                        itemBuilder: (context, index) {
-                          final entry = results[index];
-                          return _SearchResultCard(
-                            entry: entry,
-                            onTap: () => _openEntry(entry),
-                          );
-                        },
-                      ),
+                    : _searchError != null
+                        ? ErrorStateCard(
+                            title: 'Search Unavailable',
+                            message: _searchError!,
+                            onRetry: _loadIndexAsync,
+                            retryLabel: 'Retry Search',
+                          )
+                        : results.isEmpty
+                            ? _EmptyResultsState(
+                                query: _query.trim(),
+                                onClear: _clearSearch,
+                              )
+                            : ListView.separated(
+                                itemCount: results.length,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(height: AppSpacing.sm + 4),
+                                itemBuilder: (context, index) {
+                                  final entry = results[index];
+                                  return _SearchResultCard(
+                                    entry: entry,
+                                    onTap: () => _openEntry(entry),
+                                  );
+                                },
+                              ),
               ),
             ],
           ),

@@ -41,10 +41,10 @@ class AppSettingsStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Updates the optional local-only display name (trimmed and length-capped).
-  Future<void> setDisplayName(String value) async {
+  /// Updates the optional local-only display name; returns true if persisted.
+  Future<bool> setDisplayName(String value) async {
     final trimmed = value.trim();
-    final safeValue = trimmed.isEmpty
+    final safeValue = trimmed.trim().isEmpty
         ? _defaultDisplayName
         : (trimmed.length > maxNameLength
             ? trimmed.substring(0, maxNameLength)
@@ -53,24 +53,23 @@ class AppSettingsStore extends ChangeNotifier {
     notifyListeners();
     final storage = LocalStorageService.instance;
     if (safeValue == _defaultDisplayName) {
-      await storage.remove(_displayNameKey);
-    } else {
-      await storage.writeString(_displayNameKey, safeValue);
+      return storage.remove(_displayNameKey);
     }
+    return storage.writeString(_displayNameKey, safeValue);
   }
 
-  /// Toggles larger readable text across the app.
-  Future<void> setLargeText(bool enabled) async {
+  /// Toggles larger readable text across the app; returns true if persisted.
+  Future<bool> setLargeText(bool enabled) async {
     _largeText = enabled;
     notifyListeners();
-    await LocalStorageService.instance.writeBool(_largeTextKey, enabled);
+    return LocalStorageService.instance.writeBool(_largeTextKey, enabled);
   }
 
-  /// Toggles showing the daily Consumer Tip card on the Home screen.
-  Future<void> setShowHomeTip(bool enabled) async {
+  /// Toggles showing the daily Consumer Tip card; returns true if persisted.
+  Future<bool> setShowHomeTip(bool enabled) async {
     _showHomeTip = enabled;
     notifyListeners();
-    await LocalStorageService.instance.writeBool(_showHomeTipKey, enabled);
+    return LocalStorageService.instance.writeBool(_showHomeTipKey, enabled);
   }
 
   /// Resets all preferences back to their minimal defaults.

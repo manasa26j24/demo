@@ -3,14 +3,58 @@ import 'package:material_ui/material_ui.dart';
 import '../services/progress_store.dart';
 import '../theme/app_theme.dart';
 
-/// Card placed at the end of each guide so users can save completion state.
-class CompleteGuideCard extends StatelessWidget {
+/// Card placed at the end of each guide so users can save completion state
+/// with an inline saving indicator and Retry feedback on storage errors.
+class CompleteGuideCard extends StatefulWidget {
   const CompleteGuideCard({
     super.key,
     required this.guideId,
   });
 
   final String guideId;
+
+  @override
+  State<CompleteGuideCard> createState() => _CompleteGuideCardState();
+}
+
+class _CompleteGuideCardState extends State<CompleteGuideCard> {
+  bool _saving = false;
+
+  Future<void> _handleToggle() async {
+    if (_saving) return;
+    setState(() => _saving = true);
+
+    final (completed, persisted) =
+        await ProgressStore.instance.toggleGuideCompletedWithStatus(
+      widget.guideId,
+    );
+
+    if (!mounted) return;
+    setState(() => _saving = false);
+
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    if (persisted) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            completed ? 'Guide marked as completed' : 'Guide marked incomplete',
+          ),
+        ),
+      );
+    } else {
+      messenger.showSnackBar(
+        SnackBar(
+          backgroundColor: const Color(0xFFDC2626),
+          content: const Text('Could not save guide progress locally.'),
+          action: SnackBarAction(
+            label: 'Retry',
+            textColor: AppColors.white,
+            onPressed: _handleToggle,
+          ),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +64,7 @@ class CompleteGuideCard extends StatelessWidget {
     return ListenableBuilder(
       listenable: store,
       builder: (context, _) {
-        final completed = store.isGuideCompleted(guideId);
+        final completed = store.isGuideCompleted(widget.guideId);
 
         return Container(
           padding: AppSpacing.cardPadding,
@@ -64,34 +108,24 @@ class CompleteGuideCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              if (completed)
+              if (_saving)
+                const SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    valueColor:
+                        AlwaysStoppedAnimation<Color>(AppColors.emerald),
+                  ),
+                )
+              else if (completed)
                 OutlinedButton(
-                  onPressed: () async {
-                    await store.toggleGuideCompleted(guideId);
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context)
-                      ..hideCurrentSnackBar()
-                      ..showSnackBar(
-                        const SnackBar(
-                          content: Text('Guide marked incomplete'),
-                        ),
-                      );
-                  },
+                  onPressed: _handleToggle,
                   child: const Text('Undo'),
                 )
               else
                 FilledButton(
-                  onPressed: () async {
-                    await store.toggleGuideCompleted(guideId);
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context)
-                      ..hideCurrentSnackBar()
-                      ..showSnackBar(
-                        const SnackBar(
-                          content: Text('Guide marked as completed'),
-                        ),
-                      );
-                  },
+                  onPressed: _handleToggle,
                   child: const Text('Complete'),
                 ),
             ],

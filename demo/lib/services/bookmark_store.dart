@@ -38,31 +38,43 @@ class BookmarkStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Toggles a consumer right bookmark and returns its new saved state.
-  Future<bool> toggleRight(String id) async {
+  /// Toggles a consumer right bookmark and returns `(isSaved, persisted)`.
+  Future<(bool, bool)> toggleRightWithStatus(String id) async {
     final added = _rightIds.add(id);
     if (!added) {
       _rightIds.remove(id);
     }
     notifyListeners();
-    await LocalStorageService.instance.writeStringList(
+    final saved = await LocalStorageService.instance.writeStringList(
       _rightsKey,
       _rightIds.toList()..sort(),
     );
+    return (added, saved);
+  }
+
+  /// Toggles a consumer right bookmark and returns its new saved state.
+  Future<bool> toggleRight(String id) async {
+    final (added, _) = await toggleRightWithStatus(id);
     return added;
   }
 
-  /// Toggles a guide or topic bookmark and returns its new saved state.
-  Future<bool> toggleGuide(String id) async {
+  /// Toggles a guide or topic bookmark and returns `(isSaved, persisted)`.
+  Future<(bool, bool)> toggleGuideWithStatus(String id) async {
     final added = _guideIds.add(id);
     if (!added) {
       _guideIds.remove(id);
     }
     notifyListeners();
-    await LocalStorageService.instance.writeStringList(
+    final saved = await LocalStorageService.instance.writeStringList(
       _guidesKey,
       _guideIds.toList()..sort(),
     );
+    return (added, saved);
+  }
+
+  /// Toggles a guide or topic bookmark and returns its new saved state.
+  Future<bool> toggleGuide(String id) async {
+    final (added, _) = await toggleGuideWithStatus(id);
     return added;
   }
 

@@ -25,13 +25,26 @@ class ProfileScreen extends StatelessWidget {
     );
 
     if (result == null || !context.mounted) return;
-    await settings.setDisplayName(result);
+    final saved = await settings.setDisplayName(result);
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    if (saved) {
+      messenger.showSnackBar(
         const SnackBar(content: Text('Display name updated locally')),
       );
+    } else {
+      messenger.showSnackBar(
+        SnackBar(
+          backgroundColor: const Color(0xFFDC2626),
+          content: const Text('Could not save display name locally.'),
+          action: SnackBarAction(
+            label: 'Retry',
+            textColor: AppColors.white,
+            onPressed: () => settings.setDisplayName(result),
+          ),
+        ),
+      );
+    }
   }
 
   Future<void> _confirmClearAllData(
@@ -345,7 +358,27 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   SwitchListTile(
                     value: settingsStore.largeText,
-                    onChanged: (value) => settingsStore.setLargeText(value),
+                    onChanged: (value) async {
+                      final saved = await settingsStore.setLargeText(value);
+                      if (!saved && context.mounted) {
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            SnackBar(
+                              backgroundColor: const Color(0xFFDC2626),
+                              content: const Text(
+                                'Could not save text size setting locally.',
+                              ),
+                              action: SnackBarAction(
+                                label: 'Retry',
+                                textColor: AppColors.white,
+                                onPressed: () =>
+                                    settingsStore.setLargeText(value),
+                              ),
+                            ),
+                          );
+                      }
+                    },
                     secondary: const Icon(
                       Icons.text_fields_rounded,
                       color: AppColors.emerald,
@@ -364,7 +397,27 @@ class ProfileScreen extends StatelessWidget {
                   const Divider(),
                   SwitchListTile(
                     value: settingsStore.showHomeTip,
-                    onChanged: (value) => settingsStore.setShowHomeTip(value),
+                    onChanged: (value) async {
+                      final saved = await settingsStore.setShowHomeTip(value);
+                      if (!saved && context.mounted) {
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            SnackBar(
+                              backgroundColor: const Color(0xFFDC2626),
+                              content: const Text(
+                                'Could not save Home tips setting locally.',
+                              ),
+                              action: SnackBarAction(
+                                label: 'Retry',
+                                textColor: AppColors.white,
+                                onPressed: () =>
+                                    settingsStore.setShowHomeTip(value),
+                              ),
+                            ),
+                          );
+                      }
+                    },
                     secondary: const Icon(
                       Icons.lightbulb_outline_rounded,
                       color: AppColors.emerald,

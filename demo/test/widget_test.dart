@@ -4,8 +4,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:demo/main.dart';
 import 'package:demo/models/quiz_content.dart';
+import 'package:demo/models/search_entry.dart';
+import 'package:demo/screens/bootstrap_screen.dart';
 import 'package:demo/screens/home_screen.dart';
 import 'package:demo/screens/rights_screen.dart';
+import 'package:demo/screens/search_screen.dart';
 import 'package:demo/services/app_settings_store.dart';
 import 'package:demo/services/bookmark_store.dart';
 import 'package:demo/services/local_storage_service.dart';
@@ -744,6 +747,82 @@ void main() {
     expect(find.text('Storage Notice'), findsNothing);
     expect(find.text('1/8'), findsOneWidget);
     expect(find.text('4/5'), findsOneWidget);
+  });
+
+  testWidgets('Handles loading, searching, and saving errors with retry indicators',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+
+    // 1. Loading error -> Retry succeeds
+    var failLoad = true;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BootstrapScreen(
+          loader: () async {
+            if (failLoad) {
+              throw Exception('Load failed');
+            }
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Unable to Load Data'), findsOneWidget);
+
+    failLoad = false;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hello! Know Your Consumer Rights'), findsOneWidget);
+
+    // 2. Search error -> Retry Search succeeds
+    var failSearch = true;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SearchScreen(
+          indexLoader: () async {
+            if (failSearch) {
+              throw Exception('Index failed');
+            }
+            return buildSearchIndex();
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Search Unavailable'), findsOneWidget);
+
+    failSearch = false;
+    await tester.tap(find.text('Retry Search'));
+    await tester.pumpAndSettle();
+    expect(find.text('Search Unavailable'), findsNothing);
+    expect(find.textContaining('Showing '), findsOneWidget);
+
+    // 3. Save error shows red SnackBar with Retry
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+    final navBar = find.byType(BottomNavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Rights')));
+    await tester.pumpAndSettle();
+    final rights = find.byType(RightsScreen);
+    final safetyCard =
+        find.descendant(of: rights, matching: find.text('Right to Safety')).first;
+    await tester.ensureVisible(safetyCard);
+    await tester.tap(safetyCard);
+    await tester.pumpAndSettle();
+
+    LocalStorageService.instance.setProviderForTest(
+      () async => throw Exception('Write failed'),
+    );
+    await tester.tap(find.byTooltip('Bookmark'));
+    await tester.pumpAndSettle();
+    expect(find.text('Could not save bookmark locally.'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+
+    LocalStorageService.instance.setProviderForTest(SharedPreferences.getInstance);
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('Bottom navigation switches across all 6 tabs cleanly',

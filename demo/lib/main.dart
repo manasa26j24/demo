@@ -1,24 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
-import 'models/quiz_content.dart';
+import 'screens/bootstrap_screen.dart';
 import 'services/app_settings_store.dart';
-import 'services/bookmark_store.dart';
-import 'services/progress_store.dart';
-import 'services/quiz_score_store.dart';
 import 'theme/app_theme.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await BookmarkStore.instance.load();
-  await ProgressStore.instance.load();
-  await QuizScoreStore.instance.load(quizTopics.map((q) => q.id));
-  await AppSettingsStore.instance.load();
-  runApp(const MyApp());
+  runApp(const MyApp(useBootstrap: true));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({
+    super.key,
+    this.useBootstrap = false,
+  });
+
+  final bool useBootstrap;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +39,7 @@ class MyApp extends StatelessWidget {
               child: child ?? const SizedBox.shrink(),
             );
           },
-          home: const AppShell(),
+          home: useBootstrap ? const BootstrapScreen() : const AppShell(),
         );
       },
     );
