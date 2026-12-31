@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6e21ed0] - 2026-12-31 12:48:30 IST
+
+- **Progression**: `217c828` --> `ac41a02` --> `6e21ed0`
+- **Old Commit Hash**: `ac41a02`
+- **New Commit Hash**: `6e21ed0`
+- **Timestamp (IST)**: `2026-12-31 12:48:30 IST`
+- **Commit Message**: `feat(nav): add bottom navigation bar with 6 screens`
+
+### Progression Summary
+Added a fixed `BottomNavigationBar` in `demo/lib/app.dart` with clear icons and labels for Home, Rights, Guides, Quiz, Bookmarks, and Profile.
+Created six dedicated, theme-consistent screens under `demo/lib/screens/` preserving tab state via `IndexedStack` and wired quick-access navigation actions on Home and Bookmarks.
+Styled `bottomNavigationBarTheme` in `demo/lib/theme/app_theme.dart` using emerald green (`#059669`) for selected items and muted grey (`#6B7280`) for unselected items on a white surface.
+Updated `demo/test/widget_test.dart` to verify tab switching across all 6 screens at mobile resolution; `flutter analyze` reported 0 issues and `flutter test` passed (2/2).
+
+### Keylogger Report
+The active log `setup/keylogger/Windows/logs/2026-12-31__12-00-08.log` grew from 2,069 bytes to 2,214 bytes during this step.
+No secret keywords were detected in the log scan, and raw `.log` files remain uncommitted.
+The earlier log `2026-12-31__11-50-54.log` remains unchanged from the initial session.
+
+---
+
 ## [217c828] - 2026-12-31 12:43:00 IST
 
 - **Progression**: `b64d5b9` --> `7e77ea4` --> `217c828`
