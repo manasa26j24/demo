@@ -6,6 +6,7 @@ import 'package:demo/main.dart';
 import 'package:demo/models/quiz_content.dart';
 import 'package:demo/screens/home_screen.dart';
 import 'package:demo/screens/rights_screen.dart';
+import 'package:demo/services/app_settings_store.dart';
 import 'package:demo/services/bookmark_store.dart';
 import 'package:demo/services/progress_store.dart';
 import 'package:demo/services/quiz_score_store.dart';
@@ -17,6 +18,7 @@ void main() {
     BookmarkStore.instance.resetForTest();
     ProgressStore.instance.resetForTest();
     QuizScoreStore.instance.resetForTest();
+    AppSettingsStore.instance.resetForTest();
   });
   testWidgets('Applies emerald green, white, and light grey theme',
       (WidgetTester tester) async {
@@ -624,13 +626,64 @@ void main() {
     expect(find.text('4/5'), findsOneWidget);
 
     // Reset clears progress back to zero
-    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.drag(find.byType(ListView), const Offset(0, -1000));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Reset Learning Progress'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, 1000));
     await tester.pumpAndSettle();
     expect(find.text('0/8'), findsOneWidget);
     expect(find.text('0/3'), findsOneWidget);
     expect(find.text('0/15 pts'), findsOneWidget);
+  });
+
+  testWidgets('Profile screen manages minimal display name, app settings, and clear local data',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const MyApp());
+
+    final navBar = find.byType(BottomNavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Profile')));
+    await tester.pumpAndSettle();
+
+    // Optional local-only display name edit
+    expect(find.text('Guest User'), findsOneWidget);
+    await tester.tap(find.byTooltip('Edit display name'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Asha');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Asha'), findsOneWidget);
+
+    // Toggle App Settings
+    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await tester.pumpAndSettle();
+    expect(find.text('App Settings'), findsOneWidget);
+    await tester.tap(find.text('Larger Reading Text'));
+    await tester.pumpAndSettle();
+    expect(AppSettingsStore.instance.largeText, isTrue);
+
+    await tester.tap(find.text('Show Home Tips'));
+    await tester.pumpAndSettle();
+    expect(AppSettingsStore.instance.showHomeTip, isFalse);
+
+    // Verify Privacy & Security card and Clear All Local Data confirmation
+    await tester.drag(find.byType(ListView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    expect(find.text('Minimal & Secure by Design'), findsOneWidget);
+
+    await tester.tap(find.text('Clear All Local Data'));
+    await tester.pumpAndSettle();
+    expect(find.text('Clear All Local Data?'), findsOneWidget);
+    await tester.tap(find.text('Clear All'));
+    await tester.pumpAndSettle();
+
+    expect(AppSettingsStore.instance.displayName, 'Guest User');
+    expect(AppSettingsStore.instance.largeText, isFalse);
+    expect(AppSettingsStore.instance.showHomeTip, isTrue);
   });
 
   testWidgets('Bottom navigation switches across all 6 tabs cleanly',

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/consumer_right.dart';
 import '../models/guide_content.dart';
 import '../models/right_category.dart';
+import '../services/app_settings_store.dart';
 import '../theme/app_theme.dart';
 import 'guide_detail_screen.dart';
 import 'right_detail_screen.dart';
@@ -255,45 +256,53 @@ class HomeScreen extends StatelessWidget {
           ],
           const SizedBox(height: AppSpacing.lg),
 
-          // Friendly daily tip card
-          Container(
-            padding: AppSpacing.cardPadding,
-            decoration: BoxDecoration(
-              color: AppColors.emeraldSoft,
-              borderRadius: AppRadii.card,
-              border: Border.all(color: AppColors.emeraldLight),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(
-                  Icons.lightbulb_outline_rounded,
-                  color: AppColors.emeraldDark,
-                  size: 22,
+          // Friendly daily tip card (controlled by Profile > App Settings)
+          ListenableBuilder(
+            listenable: AppSettingsStore.instance,
+            builder: (context, _) {
+              if (!AppSettingsStore.instance.showHomeTip) {
+                return const SizedBox.shrink();
+              }
+              return Container(
+                padding: AppSpacing.cardPadding,
+                decoration: BoxDecoration(
+                  color: AppColors.emeraldSoft,
+                  borderRadius: AppRadii.card,
+                  border: Border.all(color: AppColors.emeraldLight),
                 ),
-                const SizedBox(width: AppSpacing.sm + 4),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Consumer Tip',
-                        style: textTheme.labelLarge?.copyWith(
-                          color: AppColors.emeraldDark,
-                        ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.lightbulb_outline_rounded,
+                      color: AppColors.emeraldDark,
+                      size: 22,
+                    ),
+                    const SizedBox(width: AppSpacing.sm + 4),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Consumer Tip',
+                            style: textTheme.labelLarge?.copyWith(
+                              color: AppColors.emeraldDark,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            'Always keep bills, invoices, and warranty cards safe—they make returns and complaints much faster.',
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        'Always keep bills, invoices, and warranty cards safe—they make returns and complaints much faster.',
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              );
+            },
           ),
           const SizedBox(height: AppSpacing.md),
         ],

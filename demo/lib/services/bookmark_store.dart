@@ -75,6 +75,5 @@ class BookmarkStore extends ChangeNotifier {
     _rightIds.clear();
     _guideIds.clear();
     _loaded = false;
-    notifyListeners();
   }
 }

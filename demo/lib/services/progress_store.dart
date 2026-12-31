@@ -66,6 +66,5 @@ class ProgressStore extends ChangeNotifier {
   @visibleForTesting
   void resetForTest() {
     _completedGuideIds.clear();
-    notifyListeners();
   }
 }

@@ -64,6 +64,5 @@ class QuizScoreStore extends ChangeNotifier {
   void resetForTest() {
     _bestScores.clear();
     _lastScores.clear();
-    notifyListeners();
   }
 }
