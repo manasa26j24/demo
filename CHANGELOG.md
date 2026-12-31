@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [fa335fc] - 2026-12-31 14:56:30 IST
+
+- **Progression**: `40e0005` --> `c422f0d` --> `fa335fc`
+- **Old Commit Hash**: `c422f0d`
+- **New Commit Hash**: `fa335fc`
+- **Timestamp (IST)**: `2026-12-31 14:56:30 IST`
+- **Commit Message**: `feat(progress): track completed guides and quiz scores locally with restore`
+
+### Progression Summary
+Added `demo/lib/services/progress_store.dart` (`ProgressStore`) to persist completed guide IDs locally via `SharedPreferences` and added `clearAll` to `QuizScoreStore`.
+Added `demo/lib/widgets/complete_guide_button.dart` (`CompleteGuideCard`) to `GuideDetailScreen`, `OnlineSafetyScreen`, `ReturnPolicyScreen`, `WarrantyGuideScreen`, `AdvertisingGuideScreen`, and `OfficialResourcesScreen` so users can mark guides completed or undo.
+Updated `demo/lib/screens/profile_screen.dart` with a live **Learning Progress** dashboard (overall percentage bar, Guides/Quizzes/Saved stats, per-quiz best scores, and `Reset Learning Progress`) and wired `ProgressStore.instance.load()` in `demo/lib/main.dart`.
+Added persistence and reset tests in `demo/test/widget_test.dart`; `flutter analyze` reported 0 issues and `flutter test` passed (18/18).
+
+### Keylogger Report
+The active log `setup/keylogger/Windows/logs/2026-12-31__14-07-49.log` grew from 1,861 bytes to 2,290 bytes during this step.
+No secret keywords were detected in the log scan, and raw `.log` files remain uncommitted.
+Earlier logs remain untouched and uncommitted.
+
+---
+
 ## [40e0005] - 2026-12-31 14:49:00 IST
 
 - **Progression**: `b363d9f` --> `b2f829e` --> `40e0005`
