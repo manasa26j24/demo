@@ -1,12 +1,27 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/consumer_right.dart';
+import '../models/real_life_example.dart';
 import '../models/right_category.dart';
 import '../theme/app_theme.dart';
 import 'right_detail_screen.dart';
 
-class RightsScreen extends StatelessWidget {
+class RightsScreen extends StatefulWidget {
   const RightsScreen({super.key});
+
+  @override
+  State<RightsScreen> createState() => _RightsScreenState();
+}
+
+class _RightsScreenState extends State<RightsScreen> {
+  ExampleCategory? _selectedCategory;
+
+  ConsumerRight? _findRightById(String id) {
+    for (final right in consumerRights) {
+      if (right.id == id) return right;
+    }
+    return null;
+  }
 
   void _openRightDetail(BuildContext context, ConsumerRight right) {
     Navigator.of(context).push(
@@ -98,9 +113,110 @@ class RightsScreen extends StatelessWidget {
     );
   }
 
+  void _showExampleSteps(BuildContext context, RealLifeExample example) {
+    final textTheme = Theme.of(context).textTheme;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.xl)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(AppSpacing.sm + 2),
+                      decoration: BoxDecoration(
+                        color: AppColors.emeraldSoft,
+                        borderRadius: BorderRadius.circular(AppRadii.md),
+                      ),
+                      child: Icon(
+                        example.category.icon,
+                        color: AppColors.emerald,
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Text(example.title, style: textTheme.titleLarge),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm + 4),
+                Text(example.situation, style: textTheme.bodyMedium),
+                const SizedBox(height: AppSpacing.md),
+                Text('Why Your Rights Apply', style: textTheme.labelLarge),
+                const SizedBox(height: AppSpacing.xs),
+                Text(example.explanation, style: textTheme.bodyMedium),
+                const SizedBox(height: AppSpacing.md),
+                Text('What You Should Do', style: textTheme.labelLarge),
+                const SizedBox(height: AppSpacing.sm),
+                for (var i = 0; i < example.whatToDo.length; i++) ...[
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 22,
+                        height: 22,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: AppColors.emeraldSoft,
+                          borderRadius: BorderRadius.circular(AppRadii.sm),
+                        ),
+                        child: Text(
+                          '${i + 1}',
+                          style: textTheme.labelLarge?.copyWith(
+                            fontSize: 12,
+                            color: AppColors.emeraldDark,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          example.whatToDo[i],
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+                const SizedBox(height: AppSpacing.sm),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () => Navigator.of(sheetContext).pop(),
+                    child: const Text('Close'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final filteredExamples = _selectedCategory == null
+        ? realLifeExamples
+        : realLifeExamples
+            .where((example) => example.category == _selectedCategory)
+            .toList();
 
     return SingleChildScrollView(
       padding: AppSpacing.screenPadding,
@@ -137,6 +253,54 @@ class RightsScreen extends StatelessWidget {
               onTap: () => _openRightDetail(context, consumerRights[i]),
             ),
             if (i < consumerRights.length - 1)
+              const SizedBox(height: AppSpacing.sm + 4),
+          ],
+          const SizedBox(height: AppSpacing.lg),
+
+          // Real-life examples section
+          Text('Real-Life Examples', style: textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'See how consumer rights apply to defective products, billing errors, and everyday problems.',
+            style: textTheme.bodyMedium,
+          ),
+          const SizedBox(height: AppSpacing.sm + 4),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                ChoiceChip(
+                  label: const Text('All'),
+                  selected: _selectedCategory == null,
+                  onSelected: (_) => setState(() => _selectedCategory = null),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                for (final category in ExampleCategory.values) ...[
+                  ChoiceChip(
+                    label: Text(category.label),
+                    selected: _selectedCategory == category,
+                    onSelected: (_) =>
+                        setState(() => _selectedCategory = category),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm + 4),
+          for (var i = 0; i < filteredExamples.length; i++) ...[
+            _RealLifeExampleCard(
+              example: filteredExamples[i],
+              relevantRights: filteredExamples[i]
+                  .relevantRightIds
+                  .map(_findRightById)
+                  .whereType<ConsumerRight>()
+                  .toList(),
+              onOpenRight: (right) => _openRightDetail(context, right),
+              onShowSteps: () =>
+                  _showExampleSteps(context, filteredExamples[i]),
+            ),
+            if (i < filteredExamples.length - 1)
               const SizedBox(height: AppSpacing.sm + 4),
           ],
           const SizedBox(height: AppSpacing.md),
@@ -259,6 +423,124 @@ class _ConsumerRightCard extends StatelessWidget {
               const Icon(
                 Icons.chevron_right_rounded,
                 color: AppColors.textMuted,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RealLifeExampleCard extends StatelessWidget {
+  const _RealLifeExampleCard({
+    required this.example,
+    required this.relevantRights,
+    required this.onOpenRight,
+    required this.onShowSteps,
+  });
+
+  final RealLifeExample example;
+  final List<ConsumerRight> relevantRights;
+  final ValueChanged<ConsumerRight> onOpenRight;
+  final VoidCallback onShowSteps;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onShowSteps,
+        child: Padding(
+          padding: AppSpacing.cardPadding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    decoration: BoxDecoration(
+                      color: AppColors.emeraldSoft,
+                      borderRadius: BorderRadius.circular(AppRadii.md),
+                    ),
+                    child: Icon(
+                      example.category.icon,
+                      color: AppColors.emerald,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm + 4),
+                  Expanded(
+                    child: Text(
+                      example.category.label,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: AppColors.emeraldDark,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm + 4),
+              Text(example.title, style: textTheme.titleMedium),
+              const SizedBox(height: AppSpacing.xs),
+              Text(example.situation, style: textTheme.bodyMedium),
+              const SizedBox(height: AppSpacing.sm + 4),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(AppSpacing.sm + 4),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(AppRadii.md),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Relevant Rights & Why They Apply',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(example.explanation, style: textTheme.bodyMedium),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm + 4),
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  for (final right in relevantRights)
+                    ActionChip(
+                      label: Text(right.title),
+                      onPressed: () => onOpenRight(right),
+                    ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: onShowSteps,
+                  icon: const Icon(Icons.checklist_rounded, size: 18),
+                  label: const Text('What to do'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.emeraldDark,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: AppSpacing.xs,
+                    ),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                ),
               ),
             ],
           ),

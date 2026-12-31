@@ -86,17 +86,17 @@ void main() {
     await tester.pumpAndSettle();
 
     final rights = find.byType(RightsScreen);
-    expect(find.descendant(of: rights, matching: find.text('Right to Safety')), findsOneWidget);
-    expect(find.descendant(of: rights, matching: find.text('Right to Information')), findsOneWidget);
-    expect(find.descendant(of: rights, matching: find.text('Right to Choose')), findsOneWidget);
-    expect(find.descendant(of: rights, matching: find.text('Right to Be Heard')), findsOneWidget);
-    expect(find.descendant(of: rights, matching: find.text('Right to Redressal')), findsOneWidget);
-    expect(find.descendant(of: rights, matching: find.text('Right to Consumer Education')), findsOneWidget);
+    expect(find.descendant(of: rights, matching: find.text('Right to Safety')), findsWidgets);
+    expect(find.descendant(of: rights, matching: find.text('Right to Information')), findsWidgets);
+    expect(find.descendant(of: rights, matching: find.text('Right to Choose')), findsWidgets);
+    expect(find.descendant(of: rights, matching: find.text('Right to Be Heard')), findsWidgets);
+    expect(find.descendant(of: rights, matching: find.text('Right to Redressal')), findsWidgets);
+    expect(find.descendant(of: rights, matching: find.text('Right to Consumer Education')), findsWidgets);
 
-    await tester.ensureVisible(
-      find.descendant(of: rights, matching: find.text('Right to Safety')),
-    );
-    await tester.tap(find.descendant(of: rights, matching: find.text('Right to Safety')));
+    final safetyCard =
+        find.descendant(of: rights, matching: find.text('Right to Safety')).first;
+    await tester.ensureVisible(safetyCard);
+    await tester.tap(safetyCard);
     await tester.pumpAndSettle();
 
     expect(find.text('Meaning'), findsOneWidget);
@@ -128,6 +128,50 @@ void main() {
     expect(find.text('Meaning'), findsOneWidget);
     expect(find.text('Real-Life Example'), findsOneWidget);
     expect(find.textContaining('shoes online'), findsOneWidget);
+  });
+
+  testWidgets('Real-life examples filter by category and open steps sheet',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const MyApp());
+
+    final navBar = find.byType(BottomNavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Rights')));
+    await tester.pumpAndSettle();
+
+    final rights = find.byType(RightsScreen);
+    expect(find.descendant(of: rights, matching: find.text('Real-Life Examples')), findsOneWidget);
+    expect(find.descendant(of: rights, matching: find.text('Overheating Phone Charger')), findsOneWidget);
+    expect(find.descendant(of: rights, matching: find.text('Charged Twice at Checkout')), findsOneWidget);
+    expect(find.descendant(of: rights, matching: find.text('Delayed or Undelivered Online Order')), findsOneWidget);
+
+    await tester.ensureVisible(
+      find.descendant(of: rights, matching: find.widgetWithText(ChoiceChip, 'Billing Errors')),
+    );
+    await tester.tap(
+      find.descendant(of: rights, matching: find.widgetWithText(ChoiceChip, 'Billing Errors')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.descendant(of: rights, matching: find.text('Charged Twice at Checkout')), findsOneWidget);
+    expect(find.descendant(of: rights, matching: find.text('Unexpected Fees on a Bill')), findsOneWidget);
+    expect(find.descendant(of: rights, matching: find.text('Overheating Phone Charger')), findsNothing);
+
+    await tester.ensureVisible(
+      find.descendant(of: rights, matching: find.text('Charged Twice at Checkout')),
+    );
+    await tester.tap(
+      find.descendant(of: rights, matching: find.text('Charged Twice at Checkout')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('What You Should Do'), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('What You Should Do'), findsNothing);
   });
 
   testWidgets('Bottom navigation switches across all 6 tabs cleanly',
