@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d947b51] - 2026-12-31 15:01:30 IST
+
+- **Progression**: `fa335fc` --> `8f794b9` --> `d947b51`
+- **Old Commit Hash**: `8f794b9`
+- **New Commit Hash**: `d947b51`
+- **Timestamp (IST)**: `2026-12-31 15:01:30 IST`
+- **Commit Message**: `feat(profile): add minimal local profile, app settings, and privacy controls`
+
+### Progression Summary
+Added `demo/lib/services/app_settings_store.dart` (`AppSettingsStore`) persisting minimal, non-sensitive local preferences via `SharedPreferences`: optional display name (max 30 chars, defaults to `Guest User`), `Larger Reading Text`, and `Show Home Tips`.
+Wired `AppSettingsStore` into `demo/lib/main.dart` (live text scaling via `MediaQuery.textScaler`) and `demo/lib/screens/home_screen.dart` (toggleable Consumer Tip card).
+Enhanced `demo/lib/screens/profile_screen.dart` with an edit display name dialog (`_DisplayNameDialog` with safe controller disposal), **App Settings** switches, a **Minimal & Secure by Design** privacy notice, and a confirmed **Clear All Local Data** action wiping all local stores.
+Updated test reset helpers in stores to avoid spurious cross-test rebuilds and added Profile settings/privacy tests in `demo/test/widget_test.dart`; `flutter analyze` reported 0 issues and `flutter test` passed (19/19).
+
+### Keylogger Report
+A new active log `setup/keylogger/Windows/logs/2026-12-31__15-00-00.log` (52 bytes) was created during this step.
+No secret keywords were detected in the log scan, and raw `.log` files remain uncommitted.
+Earlier logs remain untouched and uncommitted.
+
+---
+
 ## [fa335fc] - 2026-12-31 14:56:30 IST
 
 - **Progression**: `40e0005` --> `c422f0d` --> `fa335fc`
