@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [62494fd] - 2026-12-31 15:09:30 IST
+
+- **Progression**: `0a9fecc` --> `0615680` --> `62494fd`
+- **Old Commit Hash**: `0615680`
+- **New Commit Hash**: `62494fd`
+- **Timestamp (IST)**: `2026-12-31 15:09:30 IST`
+- **Commit Message**: `feat(errors): handle loading, searching, and saving errors with indicators and retry`
+
+### Progression Summary
+Added `demo/lib/widgets/state_feedback.dart` (`LoadingStateCard` and overflow-safe `ErrorStateCard` with `Wrap` action buttons) for consistent loading indicators and error recovery across the app.
+Added `demo/lib/screens/bootstrap_screen.dart` wired in `demo/lib/main.dart` to show a loading indicator while restoring local data and offer **Retry** / **Continue** options on startup failure.
+Updated `demo/lib/screens/search_screen.dart` with guarded index loading, loading indicator, **Search Unavailable** error state, and **Retry Search**.
+Added persistence status return values to `BookmarkStore`, `ProgressStore`, and `AppSettingsStore`, plus inline saving indicators and red **Retry** snackbars in `BookmarkIconButton`, `CompleteGuideCard`, and `ProfileScreen`; `flutter analyze` reported 0 issues and `flutter test` passed (21/21).
+
+### Keylogger Report
+The active log `setup/keylogger/Windows/logs/2026-12-31__15-00-00.log` grew from 279 bytes to 830 bytes during this step.
+No secret keywords were detected in the log scan, and raw `.log` files remain uncommitted.
+Earlier logs remain untouched and uncommitted.
+
+---
+
 ## [0a9fecc] - 2026-12-31 15:05:00 IST
 
 - **Progression**: `d947b51` --> `62689fb` --> `0a9fecc`
