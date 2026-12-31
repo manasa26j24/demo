@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b363d9f] - 2026-12-31 14:43:00 IST
+
+- **Progression**: `d0be20f` --> `0e6d776` --> `b363d9f`
+- **Old Commit Hash**: `0e6d776`
+- **New Commit Hash**: `b363d9f`
+- **Timestamp (IST)**: `2026-12-31 14:43:00 IST`
+- **Commit Message**: `feat(quiz): add multiple-choice quizzes with instant feedback and final scores`
+
+### Progression Summary
+Added `demo/lib/models/quiz_content.dart` containing 3 multiple-choice quiz sets (15 questions total): Consumer Rights Basics, Consumer Responsibilities, and Digital Safety & Redressal (including verified Indian helplines `1915` and `1930`).
+Added `demo/lib/screens/quiz_play_screen.dart` featuring a progress bar, live score badge, instant answer highlighting (`Correct!` / `Not quite right`) with plain-language explanations, final score summary (`X/Y` and percentage), question-by-question answer review, and `Retake Quiz`.
+Updated `demo/lib/screens/quiz_screen.dart` to launch quizzes, display best scores per quiz, and wrap metadata chips cleanly without horizontal overflow.
+Added end-to-end quiz gameplay tests in `demo/test/widget_test.dart`; `flutter analyze` reported 0 issues and `flutter test` passed (17/17).
+
+### Keylogger Report
+The active log `setup/keylogger/Windows/logs/2026-12-31__14-07-49.log` grew from 1,515 bytes to 1,790 bytes during this step.
+No secret keywords were detected in the log scan, and raw `.log` files remain uncommitted.
+Earlier logs remain untouched and uncommitted.
+
+---
+
 ## [d0be20f] - 2026-12-31 14:38:30 IST
 
 - **Progression**: `e6b7088` --> `c34d5cf` --> `d0be20f`
