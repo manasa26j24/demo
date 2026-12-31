@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [29b3cde] - 2026-12-31 14:28:00 IST
+
+- **Progression**: `5eecfbf` --> `7c45a83` --> `29b3cde`
+- **Old Commit Hash**: `7c45a83`
+- **New Commit Hash**: `29b3cde`
+- **Timestamp (IST)**: `2026-12-31 14:28:00 IST`
+- **Commit Message**: `feat(advertising): add false advertising, misleading claims, and hidden charges guide`
+
+### Progression Summary
+Added `demo/lib/models/advertising_content.dart` covering False Advertising, Misleading Claims, and Hidden Charges with plain-language summaries, realistic examples, and red flags, plus 5 general steps for reporting suspected violations, a 4-item evidence checklist, and a jurisdiction note.
+Added `demo/lib/screens/advertising_guide_screen.dart` featuring an emerald hero header, note banner, rounded topic cards with Watch For lists, numbered reporting steps, and an interactive **Reporting Evidence Checklist**.
+Updated `demo/lib/screens/guides_screen.dart` to link a **False Ads & Hidden Charges** card directly to `AdvertisingGuideScreen`.
+Updated `demo/test/widget_test.dart` to verify all three topics, reporting steps, and interactive checklist toggling; `flutter analyze` reported 0 issues and `flutter test` passed (13/13).
+
+### Keylogger Report
+The active log `setup/keylogger/Windows/logs/2026-12-31__14-07-49.log` grew from 248 bytes to 713 bytes during this step.
+No secret keywords were detected in the log scan, and raw `.log` files remain uncommitted.
+Earlier logs remain untouched and uncommitted.
+
+---
+
 ## [5eecfbf] - 2026-12-31 14:10:00 IST
 
 - **Progression**: `eb13347` --> `1e0b1db` --> `5eecfbf`
