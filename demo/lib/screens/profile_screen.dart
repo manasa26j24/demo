@@ -6,6 +6,7 @@ import '../services/bookmark_store.dart';
 import '../services/progress_store.dart';
 import '../services/quiz_score_store.dart';
 import '../theme/app_theme.dart';
+import '../widgets/storage_error_banner.dart';
 
 /// Privacy-first Profile screen combining minimal local-only identity,
 /// live learning progress, app settings, and clear data security controls.
@@ -119,6 +120,7 @@ class ProfileScreen extends StatelessWidget {
         return ListView(
           padding: AppSpacing.screenPadding,
           children: [
+            const StorageErrorBanner(),
             // Minimal, local-only profile card
             Card(
               child: Padding(

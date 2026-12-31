@@ -8,6 +8,7 @@ import 'package:demo/screens/home_screen.dart';
 import 'package:demo/screens/rights_screen.dart';
 import 'package:demo/services/app_settings_store.dart';
 import 'package:demo/services/bookmark_store.dart';
+import 'package:demo/services/local_storage_service.dart';
 import 'package:demo/services/progress_store.dart';
 import 'package:demo/services/quiz_score_store.dart';
 import 'package:demo/theme/app_theme.dart';
@@ -15,6 +16,7 @@ import 'package:demo/theme/app_theme.dart';
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+    LocalStorageService.instance.resetForTest();
     BookmarkStore.instance.resetForTest();
     ProgressStore.instance.resetForTest();
     QuizScoreStore.instance.resetForTest();
@@ -684,6 +686,64 @@ void main() {
     expect(AppSettingsStore.instance.displayName, 'Guest User');
     expect(AppSettingsStore.instance.largeText, isFalse);
     expect(AppSettingsStore.instance.showHomeTip, isTrue);
+  });
+
+  testWidgets('Local storage restores sanitized data and handles storage errors safely',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+
+    // Seed mixed valid and invalid local values to verify safe restoration
+    SharedPreferences.setMockInitialValues({
+      'bookmarked_right_ids': ['safety', '  '],
+      'bookmarked_guide_ids': ['complaint-guide'],
+      'completed_guide_ids': ['complaint-guide', 'unknown-guide-id'],
+      'quiz_best_rights-basics': 5,
+      'quiz_last_rights-basics': -3,
+      'quiz_best_responsibilities': 'not-an-int',
+    });
+
+    await BookmarkStore.instance.load();
+    await ProgressStore.instance.load();
+    await QuizScoreStore.instance.load(quizTopics.map((q) => q.id));
+
+    expect(BookmarkStore.instance.rightIds, {'safety'});
+    expect(BookmarkStore.instance.guideIds, {'complaint-guide'});
+    expect(ProgressStore.instance.completedGuideIds, {'complaint-guide'});
+    expect(QuizScoreStore.instance.bestScore('rights-basics'), 5);
+    expect(QuizScoreStore.instance.lastScore('rights-basics'), isNull);
+    expect(QuizScoreStore.instance.bestScore('responsibilities'), isNull);
+    // Type mismatch on quiz_best_responsibilities should be captured safely
+    expect(LocalStorageService.instance.hasError, isTrue);
+
+    // Simulate a hard storage failure while loading and verify graceful retry
+    LocalStorageService.instance.resetForTest();
+    LocalStorageService.instance.setProviderForTest(
+      () async => throw Exception('Disk unavailable'),
+    );
+    await BookmarkStore.instance.load();
+    expect(LocalStorageService.instance.hasError, isTrue);
+
+    await tester.pumpWidget(const MyApp());
+    final navBar = find.byType(BottomNavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Profile')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Storage Notice'), findsOneWidget);
+
+    // Restore working provider and press Retry
+    SharedPreferences.setMockInitialValues({
+      'completed_guide_ids': ['warranties'],
+      'quiz_best_rights-basics': 4,
+    });
+    LocalStorageService.instance.setProviderForTest(SharedPreferences.getInstance);
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Storage Notice'), findsNothing);
+    expect(find.text('1/8'), findsOneWidget);
+    expect(find.text('4/5'), findsOneWidget);
   });
 
   testWidgets('Bottom navigation switches across all 6 tabs cleanly',

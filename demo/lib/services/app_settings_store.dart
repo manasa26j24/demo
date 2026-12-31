@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import 'local_storage_service.dart';
 
 /// Persists minimal, non-sensitive local profile preferences and app settings.
 /// No email, phone number, address, or account credentials are ever collected.
@@ -26,12 +27,17 @@ class AppSettingsStore extends ChangeNotifier {
   bool get largeText => _largeText;
   bool get showHomeTip => _showHomeTip;
 
-  /// Loads saved preferences from device storage.
+  /// Loads saved preferences safely from device storage.
   Future<void> load() async {
-    final prefs = await SharedPreferences.getInstance();
-    _displayName = prefs.getString(_displayNameKey) ?? _defaultDisplayName;
-    _largeText = prefs.getBool(_largeTextKey) ?? false;
-    _showHomeTip = prefs.getBool(_showHomeTipKey) ?? true;
+    final storage = LocalStorageService.instance;
+    final storedName = await storage.readString(_displayNameKey);
+    _displayName = (storedName == null || storedName.trim().isEmpty)
+        ? _defaultDisplayName
+        : (storedName.trim().length > maxNameLength
+            ? storedName.trim().substring(0, maxNameLength)
+            : storedName.trim());
+    _largeText = await storage.readBool(_largeTextKey, fallback: false);
+    _showHomeTip = await storage.readBool(_showHomeTipKey, fallback: true);
     notifyListeners();
   }
 
@@ -45,11 +51,11 @@ class AppSettingsStore extends ChangeNotifier {
             : trimmed);
     _displayName = safeValue;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
+    final storage = LocalStorageService.instance;
     if (safeValue == _defaultDisplayName) {
-      await prefs.remove(_displayNameKey);
+      await storage.remove(_displayNameKey);
     } else {
-      await prefs.setString(_displayNameKey, safeValue);
+      await storage.writeString(_displayNameKey, safeValue);
     }
   }
 
@@ -57,16 +63,14 @@ class AppSettingsStore extends ChangeNotifier {
   Future<void> setLargeText(bool enabled) async {
     _largeText = enabled;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_largeTextKey, enabled);
+    await LocalStorageService.instance.writeBool(_largeTextKey, enabled);
   }
 
   /// Toggles showing the daily Consumer Tip card on the Home screen.
   Future<void> setShowHomeTip(bool enabled) async {
     _showHomeTip = enabled;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_showHomeTipKey, enabled);
+    await LocalStorageService.instance.writeBool(_showHomeTipKey, enabled);
   }
 
   /// Resets all preferences back to their minimal defaults.
@@ -75,10 +79,10 @@ class AppSettingsStore extends ChangeNotifier {
     _largeText = false;
     _showHomeTip = true;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_displayNameKey);
-    await prefs.remove(_largeTextKey);
-    await prefs.remove(_showHomeTipKey);
+    final storage = LocalStorageService.instance;
+    await storage.remove(_displayNameKey);
+    await storage.remove(_largeTextKey);
+    await storage.remove(_showHomeTipKey);
   }
 
   /// Resets in-memory state for isolated tests.

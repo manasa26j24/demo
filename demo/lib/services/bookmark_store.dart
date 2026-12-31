@@ -1,7 +1,8 @@
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-/// Persists bookmarked consumer rights and guides locally via SharedPreferences.
+import 'local_storage_service.dart';
+
+/// Persists bookmarked consumer rights and guides locally with safe error handling.
 class BookmarkStore extends ChangeNotifier {
   BookmarkStore._();
 
@@ -22,15 +23,17 @@ class BookmarkStore extends ChangeNotifier {
   bool isRightBookmarked(String id) => _rightIds.contains(id);
   bool isGuideBookmarked(String id) => _guideIds.contains(id);
 
-  /// Loads saved bookmarks from device storage.
+  /// Loads saved bookmarks from local storage safely.
   Future<void> load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final storage = LocalStorageService.instance;
+    final rights = await storage.readStringList(_rightsKey);
+    final guides = await storage.readStringList(_guidesKey);
     _rightIds
       ..clear()
-      ..addAll(prefs.getStringList(_rightsKey) ?? const <String>[]);
+      ..addAll(rights);
     _guideIds
       ..clear()
-      ..addAll(prefs.getStringList(_guidesKey) ?? const <String>[]);
+      ..addAll(guides);
     _loaded = true;
     notifyListeners();
   }
@@ -42,8 +45,10 @@ class BookmarkStore extends ChangeNotifier {
       _rightIds.remove(id);
     }
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_rightsKey, _rightIds.toList()..sort());
+    await LocalStorageService.instance.writeStringList(
+      _rightsKey,
+      _rightIds.toList()..sort(),
+    );
     return added;
   }
 
@@ -54,8 +59,10 @@ class BookmarkStore extends ChangeNotifier {
       _guideIds.remove(id);
     }
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_guidesKey, _guideIds.toList()..sort());
+    await LocalStorageService.instance.writeStringList(
+      _guidesKey,
+      _guideIds.toList()..sort(),
+    );
     return added;
   }
 
@@ -64,9 +71,8 @@ class BookmarkStore extends ChangeNotifier {
     _rightIds.clear();
     _guideIds.clear();
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_rightsKey);
-    await prefs.remove(_guidesKey);
+    await LocalStorageService.instance.remove(_rightsKey);
+    await LocalStorageService.instance.remove(_guidesKey);
   }
 
   /// Resets in-memory state for isolated widget/unit tests.

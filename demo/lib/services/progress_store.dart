@@ -1,7 +1,8 @@
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-/// Persists completed guides locally so learning progress is restored
+import 'local_storage_service.dart';
+
+/// Persists completed guides locally so learning progress is restored safely
 /// across app restarts.
 class ProgressStore extends ChangeNotifier {
   ProgressStore._();
@@ -30,24 +31,25 @@ class ProgressStore extends ChangeNotifier {
 
   bool isGuideCompleted(String guideId) => _completedGuideIds.contains(guideId);
 
-  /// Loads completed guide IDs from device storage.
+  /// Loads and validates completed guide IDs from device storage.
   Future<void> load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final saved = await LocalStorageService.instance
+        .readStringList(_completedGuidesKey);
+    final validIds = trackableGuideIds.toSet();
     _completedGuideIds
       ..clear()
-      ..addAll(prefs.getStringList(_completedGuidesKey) ?? const <String>[]);
+      ..addAll(saved.where(validIds.contains));
     notifyListeners();
   }
 
-  /// Toggles completion for a guide and persists the updated set.
+  /// Toggles completion for a guide and persists the updated set safely.
   Future<bool> toggleGuideCompleted(String guideId) async {
     final completed = _completedGuideIds.add(guideId);
     if (!completed) {
       _completedGuideIds.remove(guideId);
     }
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(
+    await LocalStorageService.instance.writeStringList(
       _completedGuidesKey,
       _completedGuideIds.toList()..sort(),
     );
@@ -58,8 +60,7 @@ class ProgressStore extends ChangeNotifier {
   Future<void> clearAll() async {
     _completedGuideIds.clear();
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_completedGuidesKey);
+    await LocalStorageService.instance.remove(_completedGuidesKey);
   }
 
   /// Resets in-memory state for isolated tests.

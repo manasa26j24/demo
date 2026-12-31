@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-/// Persists best quiz scores and latest attempt results locally.
+import 'local_storage_service.dart';
+
+/// Persists best quiz scores and latest attempt results locally with validation
+/// and safe storage error handling.
 class QuizScoreStore extends ChangeNotifier {
   QuizScoreStore._();
 
@@ -16,34 +18,35 @@ class QuizScoreStore extends ChangeNotifier {
   int? bestScore(String quizId) => _bestScores[quizId];
   int? lastScore(String quizId) => _lastScores[quizId];
 
-  /// Loads stored quiz scores from device preferences.
+  /// Loads and validates stored quiz scores from local storage.
   Future<void> load(Iterable<String> quizIds) async {
-    final prefs = await SharedPreferences.getInstance();
+    final storage = LocalStorageService.instance;
     _bestScores.clear();
     _lastScores.clear();
     for (final id in quizIds) {
-      final best = prefs.getInt('$_bestPrefix$id');
-      final last = prefs.getInt('$_lastPrefix$id');
-      if (best != null) _bestScores[id] = best;
-      if (last != null) _lastScores[id] = last;
+      final best = await storage.readInt('$_bestPrefix$id');
+      final last = await storage.readInt('$_lastPrefix$id');
+      if (best != null && best >= 0) _bestScores[id] = best;
+      if (last != null && last >= 0) _lastScores[id] = last;
     }
     notifyListeners();
   }
 
   /// Records a completed full-quiz score locally and updates best score.
   Future<void> recordScore(String quizId, int score) async {
-    _lastScores[quizId] = score;
+    final safeScore = score < 0 ? 0 : score;
+    _lastScores[quizId] = safeScore;
     final previous = _bestScores[quizId];
-    final isNewBest = previous == null || score > previous;
+    final isNewBest = previous == null || safeScore > previous;
     if (isNewBest) {
-      _bestScores[quizId] = score;
+      _bestScores[quizId] = safeScore;
     }
     notifyListeners();
 
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('$_lastPrefix$quizId', score);
+    final storage = LocalStorageService.instance;
+    await storage.writeInt('$_lastPrefix$quizId', safeScore);
     if (isNewBest) {
-      await prefs.setInt('$_bestPrefix$quizId', score);
+      await storage.writeInt('$_bestPrefix$quizId', safeScore);
     }
   }
 
@@ -52,10 +55,10 @@ class QuizScoreStore extends ChangeNotifier {
     _bestScores.clear();
     _lastScores.clear();
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
+    final storage = LocalStorageService.instance;
     for (final id in quizIds) {
-      await prefs.remove('$_bestPrefix$id');
-      await prefs.remove('$_lastPrefix$id');
+      await storage.remove('$_bestPrefix$id');
+      await storage.remove('$_lastPrefix$id');
     }
   }
 
